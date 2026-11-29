@@ -4,7 +4,7 @@
     python dcf_math.py inputs.json            # prints the report tables as Markdown
     python dcf_math.py inputs.json --json     # prints every number as JSON
 
-The skill gathers the inputs and makes the judgement calls (sector spread, terminal growth).
+The skill gathers the inputs and picks the sector spread; every other assumption is a constant below.
 This script does what must come out the same every time: choosing and checking the base cash
 flow, the reverse DCF (what today's price implies), three explicit scenarios (Bear / Base / Bull),
 discounting, the equity bridge, the sanity checks, and the 3x3 sensitivity matrix.
@@ -13,6 +13,7 @@ Rates are in percent (8.75 means 8.75%). Money is in one currency unit.
 inputs.json (null where a response had no value):
 {
   "ticker": "us:MSFT", "currency": "USD", "price": 490.00, "price_date": "2026-11-25",
+  "sector": "Information Technology",             # from get_company_snapshot; sets the default terminal growth
   "diluted_shares": 7430000000,
   "debt": 35481000000, "cash": 20281000000,
   "base": {"period_end": "2026-06-30", "form": "10-K", "free_cash_flow": 74000000000, "revenue": 281700000000},
@@ -22,8 +23,9 @@ inputs.json (null where a response had no value):
   "sbc": 10700000000,                             # latest full-year stock-based compensation
   "consensus_growth_fy1_pct": 15.0, "consensus_growth_fy2_pct": 14.5,
   "analyst_count": 32,                            # from this fiscal year's estimate row
-  "risk_free_pct": 4.25, "spread_pct": 4.50, "terminal_growth_pct": 2.5,
-  "horizon_years": null,                          # optional: defaults to 10 when growth >= 12% else 5
+  "risk_free_pct": 4.25, "spread_pct": 4.50,
+  "terminal_growth_pct": null,                    # leave null for the default (2.5; 2.0 for Energy, Materials, Utilities); set it only when the user gave one
+  "horizon_years": null,                          # optional: defaults to 10
   "peer_fcf_yields_pct": [3.1, 1.8, -42.8, 2.2]   # optional, from get_peers
 }
 """
@@ -41,6 +43,9 @@ DISAGREE_FLAG = 45.0       # a model this far from the price says more about its
 HISTORY_YEARS = 6
 NORMALIZE_BAND = 15.0      # a base margin >15% away from the 3-year prior median (e.g. a CapEx surge) is normalized
 STALE_DAYS = 200           # a base older than about two quarters no longer describes the business
+TERMINAL_GROWTH = 2.5      # long-run nominal growth; never above the risk-free rate
+TERMINAL_GROWTH_SLOW = 2.0
+SLOW_SECTORS = ("Energy", "Materials", "Utilities")
 
 
 def fiscal_history(data):
@@ -128,7 +133,7 @@ def reverse(fcf0, price, wacc_pct, g_pct, net_debt, shares, years=5):
 
 
 def run(data):
-    for key in ("price", "diluted_shares", "debt", "cash", "risk_free_pct", "spread_pct", "terminal_growth_pct"):
+    for key in ("price", "diluted_shares", "debt", "cash", "risk_free_pct", "spread_pct"):
         if data.get(key) is None:
             raise SystemExit(f"Missing input: {key}")
     cagr, years_used, margins = fiscal_history(data)
@@ -149,9 +154,13 @@ def run(data):
     if raw > cap:
         notes.append(f"Base-case Year-1 growth capped at {cap:.0f}% (evidence averaged {raw:.1f}%).")
     years = int(data["horizon_years"]) if data.get("horizon_years") else 10
-    wacc, g = data["risk_free_pct"] + data["spread_pct"], data["terminal_growth_pct"]
+    wacc, g = data["risk_free_pct"] + data["spread_pct"], data.get("terminal_growth_pct")
+    if g is None:
+        g = TERMINAL_GROWTH_SLOW if data.get("sector") in SLOW_SECTORS else TERMINAL_GROWTH
+        notes.append(f"Terminal growth {g:.1f}% is the script's default" + (f" for {data['sector']}." if data.get("sector") in SLOW_SECTORS else "."))
     if g > data["risk_free_pct"]:
-        notes.append(f"Terminal growth {g}% exceeds the risk-free rate {data['risk_free_pct']}%; lower it.")
+        notes.append(f"Terminal growth {g}% exceeds the risk-free rate {data['risk_free_pct']}%; the model uses {data['risk_free_pct']}%.")
+        g = data["risk_free_pct"]
     net_debt, shares = data["debt"] - data["cash"], data["diluted_shares"]
     rates = path(g1, g, years=years)
     base = value(fcf0, rates, wacc, g, net_debt, shares)
@@ -163,9 +172,10 @@ def run(data):
     bear_case = value(fcf0, path(bear_g1, max(1.5, g - 0.5), years=years), wacc + 0.75, max(1.5, g - 0.5), net_debt, shares)
     bull_case = value(fcf0, path(bull_g1, min(data["risk_free_pct"] - 0.25, g + 0.5), years=years), max(g + 1.5, wacc - 0.75), min(data["risk_free_pct"] - 0.25, g + 0.5), net_debt, shares)
     scenarios = {
-        "bear": {"year_one_growth_pct": round(bear_g1, 2), "wacc_pct": round(wacc + 0.75, 2), "per_share": bear_case["per_share"]},
-        "base": {"year_one_growth_pct": round(g1, 2), "wacc_pct": round(wacc, 2), "per_share": base["per_share"]},
-        "bull": {"year_one_growth_pct": round(bull_g1, 2), "wacc_pct": round(max(g + 1.5, wacc - 0.75), 2), "per_share": bull_case["per_share"]},
+        "bear": {"year_one_growth_pct": round(bear_g1, 2), "wacc_pct": round(wacc + 0.75, 2), "terminal_growth_pct": max(1.5, g - 0.5), "per_share": bear_case["per_share"]},
+        "base": {"year_one_growth_pct": round(g1, 2), "wacc_pct": round(wacc, 2), "terminal_growth_pct": g, "per_share": base["per_share"]},
+        "bull": {"year_one_growth_pct": round(bull_g1, 2), "wacc_pct": round(max(g + 1.5, wacc - 0.75), 2),
+                 "terminal_growth_pct": min(data["risk_free_pct"] - 0.25, g + 0.5), "per_share": bull_case["per_share"]},
     }
     matrix = [[value(fcf0, rates, wacc + dw, g + dg, net_debt, shares)["per_share"] for dg in (-0.5, 0.0, 0.5)]
               for dw in (-1.0, 0.0, 1.0)]
@@ -190,6 +200,8 @@ def run(data):
         notes.append(f"The base-case value is {abs(upside):.0f}% {'below' if upside < 0 else 'above'} the price. "
                      "Lead with what the price implies (the reverse DCF) and the three scenarios, and do not call the stock over- or undervalued off one set of assumptions.")
     rev_growth = reverse(fcf0, data["price"], wacc, g, net_debt, shares, years=years)
+    # A normalized base flatters the starting point, so the price is also tested against the cash flow actually reported.
+    rev_reported = reverse(alt_base, data["price"], wacc, g, net_debt, shares, years=years) if base_note and alt_base and alt_base > 0 else None
     out.update({
         "horizon_years": years,
         "sbc": sbc, "sbc_pct_of_fcf": sbc / fcf0 * 100 if sbc else None, "year_one_growth_pct": g1, "growth_path_pct": rates,
@@ -198,10 +210,10 @@ def run(data):
         "owner_fcf_per_share": owner["per_share"] if owner else None,
         "upside_pct": upside, "normal_year_per_share": normal, "reported_base_per_share": reported_unadjusted,
         "sensitivity": {"wacc_pct": [wacc - 1, wacc, wacc + 1], "terminal_growth_pct": [g - 0.5, g, g + 0.5], "per_share": matrix},
-        "reverse_dcf_growth_pct": rev_growth,
+        "reverse_dcf_growth_pct": rev_growth, "reverse_dcf_growth_reported_base_pct": rev_reported,
         "peer_median_price_to_fcf": peer,
-        "confidence": ("low: the base was normalized, so lead with what the price implies" if base_note
-                       else "low: the model and the price disagree widely, so lead with what the price implies" if wide else "normal"),
+        "confidence": ("low: the base cash flow was normalized" if base_note
+                       else "low: the model and the price disagree widely" if wide else "normal"),
     })
     return out
 
@@ -217,18 +229,21 @@ def markdown(r):
         f" (on normalized FCF; on unadjusted reported FCF the Base value is **{r['reported_base_per_share']:,.2f}** {c})"
         if r.get("reported_base_per_share") is not None else ""
     )
+    rev_clause = (f" on the normalized base, or **{r['reverse_dcf_growth_reported_base_pct']:.1f}%** on reported free cash flow"
+                  if r.get("reverse_dcf_growth_reported_base_pct") is not None else "")
     out = [
-        f"**What {r['ticker']} at {r['price']:,.2f} {c} implies (Reverse DCF):** the market is pricing in **{r['reverse_dcf_growth_pct']:.1f}%** annual FCF growth over {yrs} years (at {r['wacc_pct']:.2f}% WACC, {r['terminal_growth_pct']:.2f}% terminal growth), vs. {hist_str}.",
+        f"**What {r['ticker']} at {r['price']:,.2f} {c} implies (Reverse DCF):** the market is pricing in **{r['reverse_dcf_growth_pct']:.1f}%** annual FCF growth over {yrs} years (at {r['wacc_pct']:.2f}% WACC, {r['terminal_growth_pct']:.2f}% terminal growth){rev_clause}, vs. {hist_str}.",
         f"**Scenario range ({yrs}-year model):** Bear **{sc['bear']['per_share']:,.2f}** | Base **{sc['base']['per_share']:,.2f}** ({r['upside_pct']:+.1f}%){rep_clause} | Bull **{sc['bull']['per_share']:,.2f}** {c}.",
+        f"**Confidence:** {r['confidence']}.",
         "",
     ]
     if r["owner_fcf_per_share"] is not None:
         out += [f"SBC-adjusted (Owner FCF) base value: {r['owner_fcf_per_share']:,.2f} {c} (SBC is {r['sbc_pct_of_fcf']:.1f}% of base FCF).", ""]
-    out += ["| Scenario | Year-1 Growth | WACC | Value / Share | vs. Price |", "|---|---|---|---|---|"]
+    out += ["| Scenario | Year-1 Growth | WACC | Terminal Growth | Value / Share | vs. Price |", "|---|---|---|---|---|---|"]
     for label, key in (("Bear", "bear"), ("Base", "base"), ("Bull", "bull")):
         sv = sc[key]["per_share"]
         diff = (sv / r["price"] - 1) * 100
-        out.append(f"| {label} | {sc[key]['year_one_growth_pct']:.1f}% | {sc[key]['wacc_pct']:.2f}% | {sv:,.2f} {c} | {diff:+.1f}% |")
+        out.append(f"| {label} | {sc[key]['year_one_growth_pct']:.1f}% | {sc[key]['wacc_pct']:.2f}% | {sc[key]['terminal_growth_pct']:.2f}% | {sv:,.2f} {c} | {diff:+.1f}% |")
     out += ["", "| Input | Value |", "|---|---|", f"| Base FCF | {r['base_fcf']:,.0f} ({r['base_fcf_basis']}) |",
             f"| Horizon | {yrs} years |", f"| Discount rate (Base) | {r['wacc_pct']:.2f}% |",
             f"| Terminal growth | {r['terminal_growth_pct']:.2f}% |",

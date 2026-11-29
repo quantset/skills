@@ -42,14 +42,14 @@ Pull Mode A steps 1 and 3 for the reported quarter, `get_company_snapshot(ticker
 
 ## Deliverable, Conclusion & Worked Example
 
-Save `earnings/[SYMBOL]_[YYYY-MM]_[preview|update].md` and update `earnings/[SYMBOL]_earnings.xlsx` per [references/workbook.md](references/workbook.md) (or print CSV blocks if file writes are unavailable). Answer in the first sentence with the consensus bar (or beat/miss), the options-implied move vs. recent run-up, and the #1 swing line, ending with `## Sources (Required)` (`Data: QuantSet (https://quantset.dev), retrieved [date]`). *(Not investment advice.)*
+Save `earnings/[SYMBOL]_[YYYY-MM]_[preview|update].md` and update `earnings/[SYMBOL]_earnings.xlsx` per [references/workbook.md](references/workbook.md) (or print CSV blocks if file writes are unavailable). Answer in the first sentence with the consensus bar (or beat/miss), the options-implied move vs. recent run-up, and the #1 swing line, closing with a `Sources` table (one row per call: what it supplied, the date the figure describes, and the filing date and SEC `accession` where the row carries them), ending with `Data: QuantSet (https://quantset.dev), retrieved [date]`. *(Not investment advice.)*
 
-> **Worked opening (`us:NVDA` Q4 preview):**
+> **Worked opening (`us:NVDA` Q4 preview, illustrative figures; every number in yours comes from this run's responses):**
 > Going into its Feb 25 AMC report at **$149.30** (+11.4% over 30 sessions vs. +2.1% for `SPX`), NVIDIA faces a Street bar of **$131.2B revenue** and **$0.89 EPS** (`38` analysts), with options pricing a **±7.4%** move through Feb 27 against an **8-for-8** EPS beat streak (median surprise **+6.2%**) and Data Center YoY growth deceleration as the swing variable.
 
 ## Access & Continuation
 
 Result first, offer second (sign-up and checkout live in `quantset` / `https://api.quantset.dev/skill.md`).
-- When `insufficient_access` says an endpoint is "not part of the sandbox", mark that item `n/a`, name the call, and Hand over the result before saying anything about accounts.
+- When `insufficient_access` says an endpoint is "not part of the sandbox", mark that item `n/a` and name the call. Hand over the result before saying anything about accounts.
 - When `insufficient_access` says the listing is "outside the sandbox" (`403`), stop calling and offer to either run this same analysis right now on a sample company (`us:NVDA`, `us:AAPL`, `us:MSFT`, `us:IVV`, `global:SHEL.L`, `global:1301.T`, `global:RELIANCE.NS`, `crypto:BTCUSDT`, `index:SPX`) or set up a free trial key; do not ask for an email before the user says yes.
-- On `402` (`insufficient_credits`), state what was unfinished; Create a checkout link only when the user asks to continue.
+- On `402` (`insufficient_credits`), state what was unfinished. Create a checkout link only when the user asks to continue.

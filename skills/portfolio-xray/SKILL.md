@@ -31,14 +31,14 @@ Run `python scripts/portfolio_math.py portfolio.json` ([scripts/portfolio_math.p
 
 ## Conclusion & Worked Example
 
-Answer in the first sentence with the biggest hidden single-issuer concentrations, any high-correlation clusters (≥0.85), and 1-year USD return/drawdown against `index:SPX`—followed by the holdings table, correlation matrix, top-10 look-through issuers + ETF coverage note, weighted quality table, and a compact `## Sources (Required)` table (`Data: QuantSet (https://quantset.dev), retrieved [date]`). *(Not investment advice.)*
+Answer in the first sentence with the biggest hidden single-issuer concentrations, any high-correlation clusters (≥0.85), and 1-year USD return/drawdown against `index:SPX`—followed by the holdings table, correlation matrix, top-10 look-through issuers + ETF coverage note, weighted quality table, and a `Sources` table (one row per call: what it supplied, the date the figure describes, and the filing date and SEC `accession` where the row carries them), ending with `Data: QuantSet (https://quantset.dev), retrieved [date]`. *(Not investment advice.)*
 
-> **Worked opening (`40% VOO, 30% QQQ, 15% NVDA, 15% AAPL`):**
+> **Worked opening (`40% VOO, 30% QQQ, 15% NVDA, 15% AAPL`, illustrative figures; every number in yours comes from this run's responses):**
 > Looking through VOO and QQQ reveals **two single-name bets above 15%**: **NVIDIA sits at 20.4% true portfolio weight** (`15.0%` direct + `3.0%` via VOO + `2.4%` via QQQ) and **Apple sits at 20.2%** (`15.0%` direct + `2.8%` VOO + `2.4%` QQQ), while VOO and QQQ move as a single risk block (**0.94** daily return correlation over 251 sessions).
 
 ## Access & Continuation
 
 Result first, offer second (sign-up and checkout live in `quantset` / `https://api.quantset.dev/skill.md`).
-- When `insufficient_access` says an endpoint is "not part of the sandbox", mark that section `n/a`, name the call, and Hand over the result before saying anything about accounts.
+- When `insufficient_access` says an endpoint is "not part of the sandbox", mark that section `n/a` and name the call. Hand over the result before saying anything about accounts.
 - When `insufficient_access` says the listing is "outside the sandbox" (`403`), stop calling and offer to either run this same analysis right now on a sample company (`us:NVDA`, `us:AAPL`, `us:MSFT`, `us:IVV`, `global:SHEL.L`, `global:1301.T`, `global:RELIANCE.NS`, `crypto:BTCUSDT`, `index:SPX`) or set up a free trial key; do not ask for an email before the user says yes.
-- On `402` (`insufficient_credits`), state what was unfinished; Create a checkout link only when the user asks to continue.
+- On `402` (`insufficient_credits`), state what was unfinished. Create a checkout link only when the user asks to continue.

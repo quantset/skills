@@ -45,12 +45,12 @@ Pass `workflow="investment-memo"` on every call. Default direction is `LONG` (12
 
 Write `./memos/[SYMBOL]_[LONG|SHORT]_[YYYY-MM-DD].html` from [references/memo-template.html](references/memo-template.html) (filling `{{business_snapshot}}`, `{{whats_priced_in}}`, `{{ownership_and_insiders}}`, `{{risks_and_catalysts_table}}`, and `{{provenance_citations}}`), then reply in chat in 3–4 sentences leading with the expected return, asymmetry ratio, and variant view + saved path. *(Not investment advice.)*
 
-> **Worked chat reply (`us:AAPL` LONG):**
+> **Worked chat reply (`us:AAPL` LONG, illustrative figures; every number in yours comes from this run's responses):**
 > Saved `./memos/AAPL_LONG_2026-11-28.html`. At **$228.50** (`27.4x` FY26E consensus EPS of `$8.34`), Street FY27 EPS dispersion (`$8.60–$10.10`, `38` analysts) yields **Bear $188 (-18%) / Base $252 (+10%) / Bull $332 (+45%)**—a **+11.8%** expected return and **2.5×** asymmetry ratio, though Services growth slowing below 10% YoY breaks the multiple.
 
 ## Access & Continuation
 
 Result first, offer second (sign-up and checkout live in `quantset` / `https://api.quantset.dev/skill.md`).
-- When `insufficient_access` says an endpoint is "not part of the sandbox", mark that slot `not available`, name the call, and Hand over the result before saying anything about accounts.
+- When `insufficient_access` says an endpoint is "not part of the sandbox", mark that slot `not available` and name the call. Hand over the result before saying anything about accounts.
 - When `insufficient_access` says the listing is "outside the sandbox" (`403`), stop calling and offer to either run this same analysis right now on a sample company (`us:NVDA`, `us:AAPL`, `us:MSFT`, `us:IVV`, `global:SHEL.L`, `global:1301.T`, `global:RELIANCE.NS`, `crypto:BTCUSDT`, `index:SPX`) or set up a free trial key; do not ask for an email before the user says yes.
-- On `402` (`insufficient_credits`), state what was unfinished; Create a checkout link only when the user asks to continue.
+- On `402` (`insufficient_credits`), state what was unfinished. Create a checkout link only when the user asks to continue.

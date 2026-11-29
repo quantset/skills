@@ -30,7 +30,10 @@ Rules the script applies:
   A fiscal year that ended more than 270 days before the price date is flagged as stale.
 - Debt is the snapshot total_debt, or the sum of the balance-sheet debt lines when that is empty.
 - Enterprise value is the snapshot figure, or market cap + debt - cash when that is empty (marked "c").
-- Forward P/E is price / forward_eps.
+- Forward P/E is price / forward_eps. A forward EPS that implies more net income than the company's
+  whole revenue, even after a year of growth at the trailing rate (forward_eps x shares above
+  trailing revenue x (1 + rev_growth_yoy_pct)), is marked "?" and left out of the forward P/E
+  benchmark; the note shows the median with it included.
 - A multiple that is zero, negative or missing is not meaningful (N/M) and stays out of the
   benchmarks. A benchmark needs at least three peers with a value.
 - Percentiles use linear interpolation between the sorted values (the "inclusive" method).
@@ -41,6 +44,7 @@ import sys
 
 MIN_PEERS = 3    # two values do not make a range
 STALE_DAYS = 270  # a fiscal year this old no longer describes a company that is growing or shrinking fast
+FORWARD_INCOME_MAX_PCT = 100.0  # forward EPS x shares above this share of next year's revenue is not a believable estimate
 MULTIPLES = ("ev_to_revenue", "ev_to_ebit", "ev_to_ebitda", "ev_to_fcf", "pe_ttm", "pe_forward")
 OTHERS = ("rev_growth_yoy_pct", "fcf_margin_pct", "roic_pct", "share_count_change_1y_pct")
 DEBT_LINES = ("long_term_debt", "current_portion_long_term_debt", "notes_payable", "convertible_debt")
@@ -73,6 +77,13 @@ def prepare(company):
     row["ev_to_ebitda"] = ratio(ev, fy.get("ebitda"))
     row["ev_to_fcf"] = ratio(ev, fy.get("free_cash_flow"))
     row["pe_forward"] = ratio(row.get("price"), row.get("forward_eps"))
+    revenue = row.get("revenue_ttm") or fy.get("revenue")
+    row["forward_income_pct_of_revenue"], row["forward_eps_implausible"] = None, False
+    if row.get("forward_eps") and row.get("price") and row.get("market_cap_b") and revenue and revenue > 0:
+        implied_income = row["forward_eps"] * row["market_cap_b"] * 1e9 / row["price"]
+        grown = revenue * (1 + max(row.get("rev_growth_yoy_pct") or 0, 0) / 100)
+        row["forward_income_pct_of_revenue"] = implied_income / grown * 100
+        row["forward_eps_implausible"] = row["forward_income_pct_of_revenue"] > FORWARD_INCOME_MAX_PCT
     row["fcf_margin_pct"] = fy["free_cash_flow"] / fy["revenue"] * 100 if fy.get("revenue") and fy.get("free_cash_flow") is not None else None
     row["fy_end"] = fy.get("period_end")
     return row
@@ -90,6 +101,9 @@ def run(data):
     target = prepare(data["target"])
     peers = [prepare(p) for p in data.get("peers") or [] if p.get("instrument_id") != target.get("instrument_id")]
     stats = {key: benchmark([p.get(key) for p in peers], key in MULTIPLES) for key in MULTIPLES + OTHERS}
+    doubtful = [p for p in peers if p["forward_eps_implausible"]]
+    with_doubtful = stats["pe_forward"]
+    stats["pe_forward"] = benchmark([p.get("pe_forward") for p in peers if not p["forward_eps_implausible"]], True)
     shares, fy = target.get("diluted_shares"), target.get("fy") or {}
     net_debt = target["debt"] - target["cash"] if target["debt"] is not None and target.get("cash") is not None else None
     implied, notes = {}, []
@@ -101,6 +115,12 @@ def run(data):
         implied[key] = {q: (s[q] * base - net_debt) / shares for q in ("p25", "median", "p75")} if usable else None
     s, eps = stats["pe_forward"], target.get("forward_eps")
     implied["pe_forward"] = {q: s[q] * eps for q in ("p25", "median", "p75")} if eps and eps > 0 and s["median"] is not None else None
+    for c in doubtful + ([target] if target["forward_eps_implausible"] else []):
+        notes.append(f"{c['instrument_id']}: forward EPS {c['forward_eps']:,.2f} implies net income of {c['forward_income_pct_of_revenue']:.0f}% of "
+                     f"its revenue grown one year at the trailing rate (forward P/E {c['pe_forward']:.1f}x). Treat the estimate as doubtful and say so.")
+    if doubtful:
+        shown = lambda s: f"{s['median']:.1f}x (n={s['n']})" if s["median"] is not None else f"n/a (n={s['n']})"
+        notes.append(f"The forward P/E benchmark leaves those peers out: median {shown(stats['pe_forward'])}; with them it would be {shown(with_doubtful)}.")
     if net_debt is None:
         notes.append("The target has no usable debt figure, so no enterprise-value multiple can be turned into a share price.")
     if target["ev_computed"]:
@@ -166,7 +186,8 @@ def markdown(r):
 
     def line(label, c):
         ev = cell(c["ev"] / 1e9 if c["ev"] is not None else None) + (" c" if c["ev_computed"] else "")
-        return (f"| {label} | {cell(c.get('market_cap_b'))} | {ev} | " + " | ".join(cell(c.get(k), "x") for k in MULTIPLES) + " | "
+        multiple = lambda k: cell(c.get(k), "x") + (" ?" if k == "pe_forward" and c["forward_eps_implausible"] else "")
+        return (f"| {label} | {cell(c.get('market_cap_b'))} | {ev} | " + " | ".join(multiple(k) for k in MULTIPLES) + " | "
                 + " | ".join(cell(c.get(k), "%", meaningful=False) for k in OTHERS) + f" | {c.get('fy_end') or 'n/a'} |")
 
     out.append(line(f"**{r['target'].get('instrument_id')}** (target)", r["target"]))

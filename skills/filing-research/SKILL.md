@@ -33,12 +33,12 @@ Pass `workflow="filing-research"` on every call (REST equivalents: `/api/v1/sec/
 
 Answer in the first sentence with what the filing disclosed or what changed in substance, then present verbatim short quotes paired with `(Form, Item, filing_date, citation_url/filing_url)` and plain-English explanation, noting any newer unread `10-Q`/`8-K` and ending with `Filings via QuantSet (https://quantset.dev), retrieved [date]`. Never fill silent topics from memory or web search. *(Not investment advice.)*
 
-> **Worked opening (`us:TSLA` FY25 vs. FY24 10-K Item 1A diff):**
+> **Worked opening (`us:TSLA` FY25 vs. FY24 10-K Item 1A diff, illustrative text and figures; every quote in yours comes from this run's responses):**
 > Across Tesla's FY25 10-K Item 1A (`81,420` chars, filed `2026-01-29`) versus FY24 (`76,890` chars), `section_diff.py` flagged **3 substantive shifts**: management added a new commercial-scale risk on humanoid robotics (`"Our humanoid robots are at an early stage and may never be produced at commercial scale"`), updated principal debt in the leverage risk from **`$7.91 billion`** to **`$8.18 billion`**, and removed the prior year's plant employment-target covenant paragraph.
 
 ## Access & Continuation
 
 Result first, offer second (sign-up and checkout live in `quantset` / `https://api.quantset.dev/skill.md`).
-- When `insufficient_access` says an endpoint is "not part of the sandbox", state that filing text requires a QuantSet API key, name the call, and Hand over the result before saying anything about accounts.
+- When `insufficient_access` says an endpoint is "not part of the sandbox", state that filing text requires a QuantSet API key and name the call. Hand over the result before saying anything about accounts.
 - When `insufficient_access` says the listing is "outside the sandbox" (`403`), stop calling and offer to either run this same analysis right now on a sample company (`us:NVDA`, `us:AAPL`, `us:MSFT`, `us:IVV`, `global:SHEL.L`, `global:1301.T`, `global:RELIANCE.NS`, `crypto:BTCUSDT`, `index:SPX`) or set up a free trial key; do not ask for an email before the user says yes.
-- On `402` (`insufficient_credits`), state what was unfinished; Create a checkout link only when the user asks to continue.
+- On `402` (`insufficient_credits`), state what was unfinished. Create a checkout link only when the user asks to continue.

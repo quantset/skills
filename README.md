@@ -1,6 +1,8 @@
 # QuantSet Skills: put the global stock market inside your agent
 
-Seven research skills and three slash commands for Claude, Cursor and Codex: DCF, comps, earnings, forensics, memos and portfolio x-ray, on live data.
+[![QuantSet MCP connector](https://glama.ai/mcp/connectors/dev.quantset/quantset/badges/score.svg)](https://glama.ai/mcp/connectors/dev.quantset/quantset)
+
+Ten research skills and three slash commands for Claude, Cursor and Codex: stock screening, SEC filing research, 1-page tear sheets, DCF, comps, earnings, forensics, memos and portfolio x-ray, on live data.
 
 **Free to start: 250 credits on signup, no card.** Sample tickers work with no signup at all.
 

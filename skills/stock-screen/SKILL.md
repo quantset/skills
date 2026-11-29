@@ -34,14 +34,14 @@ Pass `workflow="stock-screen"` on every call (REST: `X-Workflow-Id: stock-screen
 
 ## Conclusion & Worked Example
 
-Answer in the first sentence with how many stocks passed (`total_count`), how many of the top 5 held up on filing inspection, and any unjudged count—followed by the rules summary, the results table, the 5 filing-check bullets, and a compact `## Sources (Required)` table (`Data: QuantSet (https://quantset.dev), retrieved [date]`). *(Not investment advice.)*
+Answer in the first sentence with how many stocks passed (`total_count`), how many of the top 5 held up on filing inspection, and any unjudged count—followed by the rules summary, the results table, the 5 filing-check bullets, and a `Sources` table (one row per call: what it supplied, the date the figure describes, and the filing date and SEC `accession` where the row carries them), ending with `Data: QuantSet (https://quantset.dev), retrieved [date]`. *(Not investment advice.)*
 
-> **Worked opening ("US large caps growing 15%+ under 20x EV/FCF"):**
+> **Worked opening ("US large caps growing 15%+ under 20x EV/FCF", illustrative figures; every number in yours comes from this run's responses):**
 > **19 companies** passed out of 206 US large caps growing revenue ≥15% (`78` exceeded `20x` EV/FCF; `109` had no computed EV and were unjudged). On filing inspection of the top 5 by growth, **2 held up cleanly** (sustained multi-quarter operating-income expansion) while **3 were undercut**—two by rebound math off depressed FY24 bases and one by working-capital release pushing FCF to 3.8× net income.
 
 ## Access & Continuation
 
 Result first, offer second (sign-up and checkout live in `quantset` / `https://api.quantset.dev/skill.md`).
-- When `insufficient_access` says an endpoint is "not part of the sandbox", state the rules you would run, note that the screener requires a key, name the call, and Hand over the result before saying anything about accounts.
+- When `insufficient_access` says an endpoint is "not part of the sandbox", state the rules you would run, note that the screener requires a key and name the call. Hand over the result before saying anything about accounts.
 - When `insufficient_access` says the listing is "outside the sandbox" (`403`), stop calling and offer to either run this same analysis right now on a sample company (`us:NVDA`, `us:AAPL`, `us:MSFT`, `us:IVV`, `global:SHEL.L`, `global:1301.T`, `global:RELIANCE.NS`, `crypto:BTCUSDT`, `index:SPX`) or set up a free trial key; do not ask for an email before the user says yes.
-- On `402` (`insufficient_credits`), state what was unfinished; Create a checkout link only when the user asks to continue.
+- On `402` (`insufficient_credits`), state what was unfinished. Create a checkout link only when the user asks to continue.

@@ -30,18 +30,18 @@ Pass `workflow="comps-analysis"` on every call (REST: `X-Workflow-Id: comps-anal
 
 ## Step 2: Run `scripts/comps_stats.py`
 
-Run `python scripts/comps_stats.py comps.json` ([scripts/comps_stats.py](scripts/comps_stats.py) computes debt bridges, EV, trailing EV/Rev & EV/EBIT, fiscal-year EV/EBITDA & EV/FCF, trailing & forward P/E, 25th/median/75th peer quantiles, stale-FY flags, and mechanical peer-multiple translations). If you cannot run Python, apply the script's exact formulas by hand.
+Write `comps.json` in the layout at the top of the script and run `python scripts/comps_stats.py comps.json` ([scripts/comps_stats.py](scripts/comps_stats.py) computes debt bridges, EV, trailing EV/Rev & EV/EBIT, fiscal-year EV/EBITDA & EV/FCF, trailing & forward P/E, 25th/median/75th peer quantiles, stale-FY flags, mechanical peer-multiple translations, and marks a forward EPS too high to believe, leaving it out of the forward P/E benchmark). If you cannot run Python, apply the script's exact formulas by hand.
 
 ## Conclusion & Worked Example
 
-Answer the user's question in the first sentence by stating where the target sits against peer quartiles on multiples versus growth, margins, and ROIC—inspecting the numbers to see what explains any premium or discount—followed by the peer & benchmark table, optional illustrative multiple range, and a compact `## Sources (Required)` table (`Data: QuantSet (https://quantset.dev), retrieved [date]`). *(Not investment advice.)*
+Answer the user's question in the first sentence by stating where the target sits against peer quartiles on multiples versus growth, margins, and ROIC—inspecting the numbers to see what explains any premium or discount—followed by the peer & benchmark table, every figure the script marked doubtful or stale, the optional illustrative multiple range, and a `Sources` table (one row per call: what it supplied, the date the figure describes, and the filing date and SEC `accession` where the row carries them), ending with `Data: QuantSet (https://quantset.dev), retrieved [date]`. *(Not investment advice.)*
 
-> **Worked opening (`us:AMD` vs. 7 semiconductor peers):**
-> At **$406.03** (`$663B` market cap), AMD trades **above the peer 75th percentile** on Forward P/E (**24.8x** vs. peer median **18.4x**) and trailing EV/Revenue (**14.7x** vs. **11.2x**), while its YoY revenue growth (**31.2%**) ranks in the top quartile behind only NVDA and MU, and its FY25 FCF margin (**19.4%**) sits below the **28.1%** peer median.
+> **Worked opening (`us:AMD` vs. 8 semiconductor peers, a run on 2026-11-28; every number in yours comes from this run's responses):**
+> Yes. At **$406.03** (`$662.8B` market cap), AMD trades **above the peer 75th percentile** on forward P/E (**24.8x** vs. peer median **19.2x**) and trailing EV/Revenue (**14.6x** vs. **11.5x**). Its revenue growth (**41.9%** YoY) is top-quartile, but its FY2025 FCF margin (**19.4%**) sits below the **28.0%** peer median. One peer's forward EPS implies more net income than its revenue, so it is left out of the forward P/E benchmark (17.6x with it).
 
 ## Access & Continuation
 
 Result first, offer second (sign-up and checkout live in `quantset` / `https://api.quantset.dev/skill.md`).
-- When `insufficient_access` says an endpoint is "not part of the sandbox", mark that column `n/a`, name the call, and Hand over the result before saying anything about accounts.
+- When `insufficient_access` says an endpoint is "not part of the sandbox", mark that column `n/a` and name the call. Hand over the result before saying anything about accounts.
 - When `insufficient_access` says the listing is "outside the sandbox" (`403`), stop calling and offer to either run this same analysis right now on a sample company (`us:NVDA`, `us:AAPL`, `us:MSFT`, `us:IVV`, `global:SHEL.L`, `global:1301.T`, `global:RELIANCE.NS`, `crypto:BTCUSDT`, `index:SPX`) or set up a free trial key; do not ask for an email before the user says yes.
-- On `402` (`insufficient_credits`), state what was unfinished; Create a checkout link only when the user asks to continue.
+- On `402` (`insufficient_credits`), state what was unfinished. Create a checkout link only when the user asks to continue.

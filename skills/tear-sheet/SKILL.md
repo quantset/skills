@@ -35,12 +35,12 @@ Pass `workflow="tear-sheet"` on every call. If given a company name, resolve via
 
 Fill every `{{slot}}` in [references/tear-sheet-template.html](references/tear-sheet-template.html) (numeric cells with `class="num"`, full call provenance in `{{sources}}`), save `./tearsheets/[SYMBOL]_[YYYY-MM-DD].html`, and reply in chat in 3–4 sentences summarizing the key profile figures + file path.
 
-> **Worked chat reply (`us:AAPL`):**
+> **Worked chat reply (`us:AAPL`, illustrative figures; every number in yours comes from this run's responses):**
 > Saved `./tearsheets/AAPL_2026-11-28.html`. Apple (`$3.46T` market cap at **$228.50**) generated **$416.2B** FY26 revenue (+6.4% YoY, 46.9% gross margin) and **$108.8B** free cash flow (`3.1%` FCF yield vs. peer median `2.4%`), with Services reaching 25.8% of sales, `$19.9B` of debt due over FY27–FY28 against `$29.9B` cash, and net share count down **-2.6%** YoY.
 
 ## Access & Continuation
 
 Result first, offer second (sign-up and checkout live in `quantset` / `https://api.quantset.dev/skill.md`).
-- When `insufficient_access` says an endpoint is "not part of the sandbox", mark that section `n/a`, name the call, and Hand over the result before saying anything about accounts.
+- When `insufficient_access` says an endpoint is "not part of the sandbox", mark that section `n/a` and name the call. Hand over the result before saying anything about accounts.
 - When `insufficient_access` says the listing is "outside the sandbox" (`403`), stop calling and offer to either run this same analysis right now on a sample company (`us:NVDA`, `us:AAPL`, `us:MSFT`, `us:IVV`, `global:SHEL.L`, `global:1301.T`, `global:RELIANCE.NS`, `crypto:BTCUSDT`, `index:SPX`) or set up a free trial key; do not ask for an email before the user says yes.
-- On `402` (`insufficient_credits`), state what was unfinished; Create a checkout link only when the user asks to continue.
+- On `402` (`insufficient_credits`), state what was unfinished. Create a checkout link only when the user asks to continue.
