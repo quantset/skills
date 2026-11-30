@@ -1876,6 +1876,5 @@ Every tool reads data except `submit_feedback`, which sends a note to QuantSet.
 - Integrations & Ecosystem https://quantset.dev/integrations
 - Quickstart https://quantset.dev/docs/quickstart
 - AI agents https://quantset.dev/docs/agents
-- Agent signup and checkout https://api.quantset.dev/skill.md
 - All operations https://quantset.dev/docs/api
 - OpenAPI 3.1 https://api.quantset.dev/openapi.json

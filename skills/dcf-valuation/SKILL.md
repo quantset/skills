@@ -50,7 +50,7 @@ Answer the user's question in the first sentence: when they ask whether the stoc
 
 ## Access & Continuation
 
-Result first, offer second (sign-up and checkout live in `quantset` / `https://api.quantset.dev/skill.md`).
+Result first, offer second (sign-up, MCP OAuth, and checkout steps live in the bundled [../quantset/SKILL.md](../quantset/SKILL.md) and [../quantset/references/mcp.md](../quantset/references/mcp.md)).
 - When `insufficient_access` says an endpoint is "not part of the sandbox", mark that input `not available` and name the call. Hand over the result before saying anything about accounts.
 - When `insufficient_access` says the listing is "outside the sandbox" (`403`), stop calling and offer to either run this same analysis right now on a sample company (`us:NVDA`, `us:AAPL`, `us:MSFT`, `us:IVV`, `global:SHEL.L`, `global:1301.T`, `global:RELIANCE.NS`, `crypto:BTCUSDT`, `index:SPX`) or set up a free trial key; do not ask for an email before the user says yes.
 - On `402` (`insufficient_credits`), state what was unfinished. Create a checkout link only when the user asks to continue.

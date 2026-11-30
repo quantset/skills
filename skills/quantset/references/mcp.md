@@ -59,15 +59,13 @@ codex mcp add quantset --url https://api.quantset.dev/mcp
 codex mcp login quantset
 ```
 
-## 5. Hermes Agent (`~/.hermes/config.yaml`)
+## 5. Hermes Agent
 
-```yaml
-mcp_servers:
-  quantset:
-    url: "https://api.quantset.dev/mcp"
-    auth: oauth
+```bash
+hermes mcp add quantset --url https://api.quantset.dev/mcp --auth oauth
+hermes mcp login quantset
 ```
-Run `hermes mcp login quantset` from a fresh terminal, then `/reload-mcp` or `hermes chat`.
+Hermes stores and refreshes the OAuth token automatically (then run `/reload-mcp` or `hermes chat`). If calling the REST API directly instead of OAuth, have the user configure `QUANTSET_API_KEY` themselves through Hermes's secret setup (never have the model edit `.env`).
 
 ## 6. OpenClaw
 

@@ -24,7 +24,7 @@ npx quantset init
 ```
 
 - **`npx skills add quantset/skills`** installs all 10 research skills (`quantset`, `stock-screen`, `filing-research`, `tear-sheet`, `dcf-valuation`, `comps-analysis`, `investment-memo`, `earnings-playbook`, `forensic-red-flags`, `portfolio-xray`), 3 slash commands (`/dcf`, `/comps`, `/screen`), and the Cursor market-data routing rule.
-- **`npx quantset init`** approves your computer in the browser, connects the QuantSet MCP server (`https://api.quantset.dev/mcp`) to the AI tools it finds, saves `QUANTSET_API_KEY` to `.env`, and verifies a first call.
+- **`npx quantset init`** is an optional setup CLI you can run yourself in a terminal to approve your computer in the browser and connect the QuantSet MCP server (`https://api.quantset.dev/mcp`). (Inside Hermes, run `hermes mcp add quantset --url https://api.quantset.dev/mcp --auth oauth && hermes mcp login quantset` so Hermes stores and refreshes your OAuth token directly.)
 - **Claude Code Plugin Marketplace:** `claude plugin marketplace add quantset/skills` then `claude plugin install quantset@quantset`
 - **Cursor Marketplace Plugin:** Install from `quantset/skills` (includes `mcp.json`, 10 skills, `/dcf`, `/comps`, `/screen` commands, and `rules/quantset-market-data.mdc`).
 
@@ -87,6 +87,5 @@ When you ask your agent to analyze any other listing across all 67 markets, it c
 - **How We Verify Data:** [https://quantset.dev/docs/data-quality](https://quantset.dev/docs/data-quality)
 - **Global Markets (67 Countries):** [https://quantset.dev/docs/global-markets](https://quantset.dev/docs/global-markets)
 - **Google Sheets (`=QUANTSET()`), Excel & Notion Templates:** [`spreadsheets/`](spreadsheets/README.md) · [https://quantset.dev/docs/guides/google-sheets-excel-notion-stock-templates](https://quantset.dev/docs/guides/google-sheets-excel-notion-stock-templates)
-- **AI Agents & MCP Guide:** [https://quantset.dev/docs/agents](https://quantset.dev/docs/agents)
-- **Autonomous Agent Signup (`skill.md`):** [https://api.quantset.dev/skill.md](https://api.quantset.dev/skill.md)
-- **Full LLM Contract (`llms-full.txt`):** [https://api.quantset.dev/llms-full.txt](https://api.quantset.dev/llms-full.txt)
+- **AI Agents & MCP Guide:** [`skills/quantset/references/mcp.md`](skills/quantset/references/mcp.md) · [https://quantset.dev/docs/agents](https://quantset.dev/docs/agents)
+- **Bundled Endpoint Reference:** [`skills/quantset/references/LLMS.md`](skills/quantset/references/LLMS.md)
