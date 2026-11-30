@@ -79,6 +79,13 @@ Run calls right now with `mw_demo` across 9 sample listings (`us:NVDA`, `us:AAPL
 
 When you ask your agent to analyze any other listing across all 67 markets, it can provision a personal `qsk_` key in chat (`POST https://api.quantset.dev/api/v1/agent/signup`) with **30 free credits** right inside the conversation—or you can run `npx quantset init` / sign in at **[quantset.dev/signup](https://quantset.dev/signup)** to get **up to 250 free credits** (~10 full DCF valuations, 16 research context bundles, or 250 stock/price queries) with no credit card required.
 
+## Data & Privacy
+
+- **Remote MCP & REST requests:** All market-data tool calls connect over HTTPS to `https://api.quantset.dev/mcp` (or `https://api.quantset.dev/api/v1/*`). Tool inputs (tickers, date ranges, screening filters) are used solely to serve your query and meter workspace credits; prompts and tool inputs are never used to train models.
+- **Local helper scripts:** The four calculation helpers bundled under `skills/*/scripts/` (`dcf_math.py`, `comps_stats.py`, `portfolio_math.py`, `section_diff.py`) use the Python standard library only, run locally on inputs written during the session, and make zero network requests.
+- **Read-only scope:** Every market-data tool is strictly read-only (`readOnlyHint: true`, `destructiveHint: false`). The optional `submit_feedback` tool (`destructiveHint: false`) sends a data-discrepancy note to QuantSet when explicitly invoked. QuantSet never accesses brokerage accounts or executes trades.
+- **Policies & Support:** [Privacy Policy](https://quantset.dev/privacy) · [Terms of Service](https://quantset.dev/terms) · [Support](https://quantset.dev/support) (`hello@quantset.dev`)
+
 ## Links
 
 - **Homepage & Pricing:** [https://quantset.dev](https://quantset.dev)

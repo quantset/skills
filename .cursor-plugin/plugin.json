@@ -1,7 +1,7 @@
 {
   "name": "quantset",
   "displayName": "QuantSet",
-  "version": "0.1.14",
+  "version": "0.1.15",
   "description": "Put the global stock market inside Cursor—free to start (mw_demo sandbox + 250 free credits, no card). Ask \"Which fast-growing companies still trade under 15x free cash flow?\" or \"How much of my portfolio is secretly one stock?\" and get real numbers with filing sources across 90,000+ symbols & 52,000+ stocks in 67 countries, 36,000+ company financials, 127M+ SEC EDGAR facts, 4,899 ETF look-throughs, analyst estimates, 734 crypto pairs, 42 currencies, and a 40-factor screener—plus 10 research skills and /dcf, /comps, /screen commands.",
   "author": {
     "name": "QuantSet",
