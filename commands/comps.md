@@ -1,4 +1,5 @@
 ---
+name: comps
 description: Build a public comparable companies (trading comps) table leading with peer-quartile positioning, NTM & TTM multiples, and relative growth/return drivers.
 argument-hint: "<ticker or company name, e.g. us:NVDA>"
 ---

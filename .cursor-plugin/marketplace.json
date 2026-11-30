@@ -2,15 +2,16 @@
   "name": "quantset",
   "owner": {
     "name": "QuantSet",
-    "email": "hello@quantset.dev",
-    "url": "https://quantset.dev"
+    "email": "hello@quantset.dev"
+  },
+  "metadata": {
+    "description": "Put the global stock market inside Cursor—free to start (mw_demo sandbox + 250 free credits, no card). 10 financial research skills, /dcf /comps /screen commands, routing rules, and hosted MCP server."
   },
   "plugins": [
     {
       "name": "quantset",
-      "source": "./",
-      "description": "Put the global stock market inside your agent. Ask \"Which fast-growing companies still trade under 15x free cash flow?\" or \"How much of my portfolio is secretly one stock?\" and get real numbers with sources. 90,000+ symbols and 52,000+ stocks across 67 countries, 734 crypto pairs, 42 currencies, financials for 36,000+ companies, 127M+ SEC filing facts, 4,899 ETFs you can look through, analyst estimates and a 40-factor screener. Includes DCF, comps and screening skills. 250 free credits on signup, no card.",
-      "version": "0.1.13"
+      "source": ".",
+      "description": "Put the global stock market inside Cursor—free to start (mw_demo sandbox + 250 free credits, no card). Ask \"Which fast-growing companies still trade under 15x free cash flow?\" or \"How much of my portfolio is secretly one stock?\" and get sourced numbers across 90,000+ symbols & 52,000+ stocks in 67 countries, 36,000+ company financials, 127M+ SEC EDGAR facts, 4,899 ETF look-throughs, analyst estimates, and a 40-factor screener—plus 10 skills & /dcf, /comps, /screen commands."
     }
   ]
 }

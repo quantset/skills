@@ -1,4 +1,5 @@
 ---
+name: dcf
 description: Run a Reverse-DCF, Bear/Base/Bull DCF scenario valuation, and 3x3 WACC vs. terminal growth sensitivity matrix for any US or global stock ticker.
 argument-hint: "<ticker or company name, e.g. us:NVDA>"
 ---

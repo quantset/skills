@@ -1,4 +1,5 @@
 ---
+name: screen
 description: Screen US or global equities across 67 countries by valuation multiples, revenue growth, margins, ROIC, buyback yield, and leverage.
 argument-hint: "<criteria, e.g. US tech under 20x earnings growing 15%+>"
 ---
