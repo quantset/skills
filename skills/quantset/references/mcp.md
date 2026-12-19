@@ -6,7 +6,7 @@ Connect QuantSet to **Claude**, **Claude Code**, **Cursor**, **OpenAI Codex**, *
 
 1. Open **Settings → Connectors → Add custom connector**
 2. Enter URL: `https://api.quantset.dev/mcp`
-3. Complete sign-in in the browser (click **Continue with Sandbox (`qs_demo`)** to test immediately with zero signup, or enter your `qsk_` API key)
+3. Complete sign-in in the browser (create a free account for **100 free credits** connected automatically, sign in to an existing account, or paste a `qsk_` API key)
 4. Start a new chat, click **`+` → Connectors**, and enable **QuantSet**
 
 *(Prefer local stdio in `claude_desktop_config.json`? See Cursor `npx` config below.)*

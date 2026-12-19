@@ -1127,7 +1127,7 @@ curl 'https://api.quantset.dev/api/v1/kpi/metrics?ticker=us:NVDA&limit=2' -H 'X-
 - `X-Max-Credits` (integer, optional) Refuse the request if its maximum charge exceeds this ceiling.
 - `X-Workflow-Id` (string, optional) Optional printable identifier for grouping charges in a research workflow.
 
-Response fields: `accession_number` (string), `cik` (string), `instrument_id` (string), `symbol` (string), `company_name` (string), `filer_name` (string), `form_type` (string), `filing_date` (string), `report_date` (string), `items` (array), `primary_document` (string), `filing_url` (string)
+Response fields: `accession_number` (string), `cik` (string), `instrument_id` (string), `symbol` (string), `company_name` (string), `filer_name` (string), `form_type` (string), `filing_date` (string), `report_date` (string), `items` (array), `primary_document` (string), `filing_url` (string), `filer_cik` (string), `shares` (number), `percent_of_class` (number)
 
 ```sh
 curl 'https://api.quantset.dev/api/v1/sec/beneficial-ownership?activist_only=true&limit=20' -H 'X-API-Key: YOUR_API_KEY'
@@ -1173,15 +1173,15 @@ Response fields: `accession_number` (string), `cik` (string), `instrument_id` (s
 curl 'https://api.quantset.dev/api/v1/ipos?limit=20' -H 'X-API-Key: YOUR_API_KEY'
 ```
 
-#### US Congressional stock disclosures
+#### US political financial disclosures
 
 `GET /api/v1/politician-trades` · `get_politician_trades` · eligible API key
 
-Public STOCK Act Periodic Transaction Reports disclosed by members of Congress.
+Congressional PTRs and executive OGE transactions and annual asset values from the available archives.
 
 - `ticker` (string, optional) Catalog selector, such as NVDA, 7203.T, or a canonical ID such as us:NVDA.
 - `politician` (string, optional)
-- `chamber` (House | Senate, optional)
+- `chamber` (House | Senate | Executive, optional)
 - `limit` (integer, optional, default 50) Maximum number of rows to return.
 - `snapshot_id` (string, optional) Pin the request to one immutable snapshot so a read across several pages stays consistent.
 - `format` (json | csv, optional, default json) Return a JSON page or UTF-8 CSV rows.
