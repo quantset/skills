@@ -22,7 +22,7 @@ When the user asks for an analytical deliverable rather than raw data, load the 
 
 ## 1. Fastest Connection Path (MCP or REST)
 
-- **If QuantSet MCP tools are connected:** call `list_instruments` with `q` to find an instrument by name (`us:NVDA`, `global:SHEL.L`, `crypto:BTCUSDT`, `index:SPX`), then `get_quotes`, `get_price_history`, `get_intraday_bars`, `get_company_snapshot`, `get_financial_statements`, `get_fundamentals`, `get_financial_metrics`, `get_peers`, `get_estimates_and_earnings`, `get_corporate_actions`, `get_line_items`, `get_sec_filings`, `get_filing_documents`, `get_etf_data`, `get_returns_and_risk`, `get_market_activity`, `get_macro_and_fx`, `screen_stocks`, or `search_screener`. Every dataset in the REST API has a tool. Use `ticker` for one instrument and a `tickers` array for batch tools. If a tool returns `ambiguous_instrument`, use a candidate that matches the intended one or ask the user.
+- **If QuantSet MCP tools are connected:** call `list_instruments` with `q` to find an instrument by name (`us:NVDA`, `global:SHEL.L`, `crypto:BTCUSDT`, `index:SPX`), then `get_quotes`, `get_price_history`, `get_intraday_bars`, `get_company_snapshot`, `get_financial_statements`, `get_fundamentals`, `get_financial_metrics`, `get_peers`, `get_estimates_and_earnings`, `get_corporate_actions`, `get_line_items`, `get_sec_filings`, `get_filing_documents`, `get_etf_data`, `get_returns_and_risk`, `get_market_activity`, `get_macro_and_fx`, `screen_stocks`, or `search_screener`. Every dataset in the REST API has a tool. Use `ticker` for one instrument and a `tickers` array for batch tools. On `ambiguous_instrument`, check `candidate_details` for the name, asset type, exchange, quote currency and latest price date. A null date means no daily price is available. If the intended listing is unclear, ask the user. Retry with the selected `instrument_id` and reuse it across all related tools.
   - Tool names are written bare in these skills. Your client may show them with a prefix, for example `mcp__quantset__get_quotes`; they are the same tools.
 - **If MCP is not connected yet:** walk the user through the OAuth or client setup in [references/mcp.md](references/mcp.md). Prefer the MCP server's OAuth sign-in so the client stores and refreshes the token directly without handling raw API keys.
 - **If calling REST directly (`https://api.quantset.dev/api/v1/...`):**
@@ -37,6 +37,8 @@ When the user asks for an analytical deliverable rather than raw data, load the 
 
 ## 2. Accuracy & Provenance Rules
 
+- Resolve European funds by ISIN with `list_instruments(q="IE00BK5BQT80")`. Match the requested exchange and currency before using an ID. Ask which line to use when more than one fits. If `listing_status` is `unpriced`, explain the coverage gap and stop retrying different suffixes.
+- For index history, use a returned benchmark ID such as `index:TOPIX` or `index:N225` with `get_price_history`. Cite the last observation date and identify stale data explicitly.
 - Always keep market prefixes (`us:NVDA`, `global:1301.T`, `crypto:BTCUSDT`, `index:SPX`). For a company name, take its own shares over funds built on them, and its `us:` listing when it has one unless the user named another market.
 - Carry `snapshot_id` and original filters when passing `next_cursor` as `cursor`; reverse multi-page price arrays so combined bars stay oldest-first. Restart pagination on `409`.
 - Report dates, currencies, and adjustment basis alongside figures.
