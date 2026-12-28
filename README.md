@@ -2,7 +2,7 @@
 
 [![QuantSet MCP connector](https://glama.ai/mcp/connectors/dev.quantset/quantset/badges/score.svg)](https://glama.ai/mcp/connectors/dev.quantset/quantset)
 
-Ten research skills and three slash commands for Claude, Cursor and Codex: stock screening, SEC filing research, 1-page tear sheets, DCF, comps, earnings, forensics, memos and portfolio x-ray, on live data.
+**Official Anthropic Claude Connector** (`https://api.quantset.dev/mcp`) + ten equity research `SKILL.md` workflows and three slash commands for Claude, Claude Code, Cursor, Codex, and Hermes: stock screening, point-in-time SEC EDGAR XBRL filing research, 1-page tear sheets, DCF, comps, earnings, forensics, memos, and Form N-PORT ETF portfolio x-ray across 67 countries (including delisted US stocks and European UCITS ETF ISINs).
 
 **Free to start: 250 credits on signup, no card.** Sample tickers work with no signup at all.
 

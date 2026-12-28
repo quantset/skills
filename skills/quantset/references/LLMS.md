@@ -476,7 +476,7 @@ Dated equity constituents, weights, share counts, market values, ISINs and canon
 - `X-Max-Credits` (integer, optional) Refuse the request if its maximum charge exceeds this ceiling.
 - `X-Workflow-Id` (string, optional) Optional printable identifier for grouping charges in a research workflow.
 
-Response fields: `fund_instrument_id` (string), `fund_symbol` (string), `fund_name` (string), `as_of` (string), `filing_date` (string), `constituent_instrument_id` (string), `ticker` (string), `issuer` (string), `country` (string), `exchange` (string), `sector` (string), `weight_pct` (number), `shares` (number), `market_value` (number), `isin` (string), `market_currency` (string)
+Response fields: `fund_instrument_id` (string), `fund_symbol` (string), `fund_name` (string), `as_of` (string), `filing_date` (string), `constituent_instrument_id` (string), `ticker` (string), `issuer` (string), `country` (string), `exchange` (string), `sector` (string), `weight_pct` (number), `shares` (number), `market_value` (number), `isin` (string), `market_currency` (string), `holdings_basis` (regulatory_nport | publisher_feed | top_holdings_supplement)
 
 ```sh
 curl 'https://api.quantset.dev/api/v1/etf-holdings?ticker=IVV&limit=20' -H 'X-API-Key: mw_demo'
@@ -495,7 +495,7 @@ Reverse lookup showing which tracked ETFs hold a given US or international equit
 - `X-Max-Credits` (integer, optional) Refuse the request if its maximum charge exceeds this ceiling.
 - `X-Workflow-Id` (string, optional) Optional printable identifier for grouping charges in a research workflow.
 
-Response fields: `fund_instrument_id` (string), `fund_symbol` (string), `fund_name` (string), `as_of` (string), `filing_date` (string), `constituent_instrument_id` (string), `ticker` (string), `issuer` (string), `country` (string), `exchange` (string), `sector` (string), `weight_pct` (number), `shares` (number), `market_value` (number), `isin` (string), `market_currency` (string)
+Response fields: `fund_instrument_id` (string), `fund_symbol` (string), `fund_name` (string), `as_of` (string), `filing_date` (string), `constituent_instrument_id` (string), `ticker` (string), `issuer` (string), `country` (string), `exchange` (string), `sector` (string), `weight_pct` (number), `shares` (number), `market_value` (number), `isin` (string), `market_currency` (string), `holdings_basis` (regulatory_nport | publisher_feed | top_holdings_supplement)
 
 ```sh
 curl 'https://api.quantset.dev/api/v1/etf-exposures?ticker=us:NVDA' -H 'X-API-Key: mw_demo'
@@ -1874,7 +1874,11 @@ Every tool reads data except `submit_feedback`, which sends a note to QuantSet.
 ## Documentation
 
 - Solutions & AI Agents https://quantset.dev/solutions/ai-agents
-- Free Research Tools (ETF Overlap, SEC EDGAR Search, Dilution Tracker) https://quantset.dev/tools
+- Datasets Catalog (Point-in-Time SEC XBRL, Delisted US Stocks, Form N-PORT ETFs, 13F/Form 4, Global ISINs) https://quantset.dev/datasets
+- MCP Server 25-Tool Reference (Official Claude Connector) https://quantset.dev/docs/mcp
+- Empirical Financial Data Hygiene Benchmark (127.8M SEC XBRL Facts) https://quantset.dev/docs/data-benchmark
+- Financial MCP & Point-in-Time API Comparisons https://quantset.dev/compare/financial-mcp-servers
+- Free Research Tools (ETF Overlap, SEC EDGAR Search, Dilution, ISIN Lookup, Delisted Stocks, Point-in-Time Financials, Stooq, Form 4, 13F) https://quantset.dev/tools
 - Integrations & Ecosystem https://quantset.dev/integrations
 - Quickstart https://quantset.dev/docs/quickstart
 - AI agents https://quantset.dev/docs/agents
