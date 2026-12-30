@@ -47,10 +47,10 @@ The gaps noted here (an empty field, a dataset with no rows, a stale date) are w
 ## Estimates, earnings and calendars
 
 - `get_estimates_and_earnings` takes one `view` per call. `estimates` returns four rows (this and next quarter, this and next fiscal year) with month-end `period_end` labels; `year_ago` is the Street's figure.
-- `view="earnings"` is the EPS surprise history on the Street's basis, US listings only. A consensus near zero produces absurd `surprise_pct` values; use the median.
+- `view="earnings"` is the EPS surprise history on the Street's basis, US listings only, enriched with `announcement_date`, second-level UTC SEC Form 8-K Item 2.02 `acceptance_datetime` (or `earnings_calendar` session fallback), `market_session` (`pre_market`, `regular`, `after_hours`, `non_trading_day`), and `effective_trade_date` (first regular NYSE session reacting to the release). A consensus near zero produces absurd `surprise_pct` values; use the median.
 - `view="calendar"` with a `ticker` often has no upcoming date. `view="consensus"` carries `next_earnings_date`, price targets, rating counts, `shares_short`, `short_pct_of_float`, `held_pct_insiders` and `held_pct_institutions` in one row. Use it as the fallback for the next report date.
 - `GET /options?ticker=` (`get_market_activity`, `view="options"`) returns `atm_implied_volatility_pct`, `implied_move_pct` and the put/call ratios for the nearest expiration, plus `expiration_dates`. Pass `expiration` to pick the first one after an event; when that date is weeks after the event the implied move covers the whole stretch. Its `underlying_price` can differ from the latest close.
-- `GET /short-volume` (`get_market_activity`, `view="short_volume"`) is daily short-sale volume, not short interest. The share of float sold short is `short_pct_of_float` in the consensus view.
+- `GET /settled-short-interest?ticker=` (`get_market_activity`, `view="short_interest"`) returns official bi-monthly FINRA settled equity short interest (`short_interest_shares`, `days_to_cover`, `change_pct`, and `short_pct_of_shares_outstanding` corroborated against SEC-filed share counts). `GET /short-volume` (`view="short_volume"`) is daily Reg-SHO short-sale turnover, not open short interest.
 - `GET /earnings-releases` (`get_estimates_and_earnings`, `view="releases"`) lists the latest earnings 8-Ks with their URLs; its guidance, non-GAAP and KPI lists were empty.
 
 ## Filings, ownership and insiders
@@ -64,12 +64,13 @@ The gaps noted here (an empty field, a dataset with no rows, a stale date) are w
 - `GET /sec/beneficial-ownership` (13D and 13G filings; `get_sec_filings`, `view="beneficial_ownership"`) returns legacy SC and modern SCHEDULE filings. Use `filer_cik` and `filer_name` for the reporting owner, and `cik` for the subject issuer. Shared stakes can appear on several joint filers’ rows.
 - `GET /executive-compensation?ticker=` (`get_sec_filings`, `view="executive_compensation"`) returns rows for most large companies and none for some.
 - `GET /institutional-holders` (`view="institutional_holders"`) needs `holder` or `holder_cik`; `GET /sec/insiders` (`view="insider_profile"`) needs `owner_cik`; `GET /sec/insider-holdings` needs a `ticker`, `issuer_cik` or `owner_cik`.
+- `GET /delistings` (`get_sec_filings`, `view="delistings"`) lists survivorship-free US equity delistings, SEC Form 25 exchange removals, and Form 15 deregistrations with 8-K M&A (`merger_or_acquisition`), bankruptcy (`bankruptcy_or_liquidation`), and compliance (`exchange_compliance_delisting`) exit reasons and former corporate names. `list_instruments` (`GET /instruments`) also resolves active and delisted US issuers by `cik` or former corporate name.
 
 ## Funds
 
-- `get_etf_data` with `view="holdings"`: some funds return every position and others only the largest 10 or 100, dated months apart. Add up `weight_pct` and print the coverage and `as_of`. `filing_date` is empty.
-- `view="exposures"` is ordered by the fund's weight in the stock, not by size, and capped at 200 rows, so the largest index funds can be missing. Some rows are years old: filter on `as_of`.
-- `view="profile"` carries `is_leveraged_or_inverse_index` and `daily_target_multiple`. A share-class symbol can return `unknown_instrument`.
+- `get_etf_data` with `view="holdings"` covers US Form N-PORT equity and fixed-income/Treasury ETFs (`IVV`, `SGOV`, `IEF`, `TLT`), SEC Form 10-Q / 10-K physical commodity and spot crypto grantor trusts (`GLD`, `SLV`, `IBIT`, `holdings_basis="regulatory_sec_10q_10k"`), and non-US / UCITS ETFs (`global:EXS1.DE`, `holdings_basis="top_holdings_supplement"`). Add up `weight_pct` and print the coverage, `holdings_basis`, and `as_of`.
+- `view="exposures"` is ordered by the fund's weight in the stock, not by size, and capped at 200 rows, so the largest index funds can be missing. Debt positions are excluded from reverse equity exposure. Some rows are years old: filter on `as_of`.
+- `view="profile"` covers US-registered ETFs, trusts, and non-US / UCITS ETFs (`expense_ratio_pct` / TER, `benchmark_index`, `is_leveraged_or_inverse_index`, and `daily_target_multiple`).
 
 ## Macro, rates and FX
 
@@ -85,5 +86,5 @@ A past `as_of` on the screeners currently returns no rows (point-in-time `as_of`
 ## Coverage by listing
 
 - **US listings:** every dataset.
-- **Listings outside the US (`global:`):** prices, snapshot, statements, estimates, consensus and peers. The SEC datasets (segments, debt schedule, insiders, holders, filing text, earnings surprise history) and the US analytics endpoints return `unsupported_instrument` or `resource_not_found`. Statement rows carry no `form`, `available_at` or `accession`. `GET /regional-filings` (`get_filing_documents`, `view="regional"`) and `GET /reference/series` (`get_market_activity`, `view="reference_series"`; markets `jp`, `uk`, `hk`, `world`) cover them instead.
+- **Listings outside the US (`global:`):** prices, snapshot, statements, estimates, consensus, peers, and UCITS / international ETF `etf-profile` & `etf-holdings`. The SEC datasets (segments, debt schedule, insiders, holders, filing text, earnings surprise history) and the US analytics endpoints return `unsupported_instrument` or `resource_not_found`. Statement rows carry no `form`, `available_at` or `accession`. `GET /regional-filings` (`get_filing_documents`, `view="regional"`) and `GET /reference/series` (`get_market_activity`, `view="reference_series"`; markets `jp`, `uk`, `hk`, `world`) cover them instead.
 - **Crypto and indices:** prices, quotes and the correlations endpoint only.

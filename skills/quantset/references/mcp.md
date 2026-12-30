@@ -59,13 +59,27 @@ codex mcp add quantset --url https://api.quantset.dev/mcp
 codex mcp login quantset
 ```
 
-## 5. Hermes Agent
+## 5. Hermes Agent (Desktop, Headless VPS & Telegram/Discord Cron)
 
+Local desktop (OAuth 2.1 — Hermes stores and refreshes the token automatically):
 ```bash
 hermes mcp add quantset --url https://api.quantset.dev/mcp --auth oauth
 hermes mcp login quantset
 ```
-Hermes stores and refreshes the OAuth token automatically (then run `/reload-mcp` or `hermes chat`). If calling the REST API directly instead of OAuth, have the user configure `QUANTSET_API_KEY` themselves through Hermes's secret setup (never have the model edit `.env`).
+Headless VPS / Docker / Telegram or Discord Gateway (`~/.hermes/config.yaml`, no local browser needed):
+```yaml
+mcp_servers:
+  quantset:
+    url: "https://api.quantset.dev/mcp"
+    headers:
+      Authorization: "Bearer ${QUANTSET_API_KEY}"
+```
+Then run `/reload-mcp` or `hermes chat`. You can also install QuantSet's workflow skills directly via Hermes's well-known skill source:
+```bash
+hermes skills install well-known:https://quantset.dev/.well-known/skills/quantset
+```
+- **Recommended `hermes cron` daily morning briefing (8:30 AM ET to Telegram/Discord):** Have Hermes check overnight quotes, Form N-PORT ETF holdings overlap, new SEC Form 8-K Item 2.02 earnings timestamps, and open-market Form 4 insider buys (`transaction_code="P"`, `exclude_10b5_1=true`), plus `get_rate_card(view="account_status")` (0 credits) so it includes your 1-click Apple Pay top-up link before credits run out.
+- **Note `us:`, `global:`, `crypto:`, `index:` canonical prefixes in `MEMORY.md`** so Hermes's `dcf-model`, `comps-analysis`, and `3-statement-model` skills prefer verified QuantSet SEC XBRL and Form N-PORT tools over unverified web scraping. If calling REST directly, have the user configure `QUANTSET_API_KEY` through Hermes's secret setup (never have the model edit `.env`).
 
 ## 6. OpenClaw
 

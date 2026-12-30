@@ -136,7 +136,7 @@ Current session quote or 5-minute intraday points with a 60-second cache. This o
 - `X-Max-Credits` (integer, optional) Refuse the request if its maximum charge exceeds this ceiling.
 - `X-Workflow-Id` (string, optional) Optional printable identifier for grouping charges in a research workflow.
 
-Response fields: `instrument_id` (string), `date` (string), `timezone` (string), `currency` (string), `previousClose` (number), `daily` (string), `quote` (string), `points` (array)
+Response fields: `instrument_id` (string), `date` (string), `timezone` (string), `currency` (string), `previousClose` (number), `daily` (object), `quote` (object), `points` (array)
 
 ```sh
 curl 'https://api.quantset.dev/api/v1/market-session?ticker=us:NVDA&interval=quote' -H 'X-API-Key: mw_demo'
@@ -337,6 +337,27 @@ Response fields: `instrument_id` (string), `date` (string), `short_volume` (numb
 curl 'https://api.quantset.dev/api/v1/short-volume?ticker=us:NVDA&days=10' -H 'X-API-Key: YOUR_API_KEY'
 ```
 
+#### FINRA bi-monthly settled short interest
+
+`GET /api/v1/settled-short-interest` · `get_settled_short_interest` · eligible API key
+
+Official bi-monthly FINRA Consolidated Short Interest across NYSE, Nasdaq and OTC equities, including settled short_interest_shares, days_to_cover, prior-period change % and corroborated short_pct_of_shares_outstanding.
+
+- `ticker` (string, required) Catalog selector, such as NVDA, 7203.T, or a canonical ID such as us:NVDA.
+- `start` (string, optional) First date to include, as an ISO date (YYYY-MM-DD).
+- `end` (string, optional) Last date to include, as an ISO date (YYYY-MM-DD).
+- `limit` (integer, optional, default 24) Maximum number of rows to return.
+- `snapshot_id` (string, optional) Pin the request to one immutable snapshot so a read across several pages stays consistent.
+- `format` (json | csv, optional, default json) Return a JSON page or UTF-8 CSV rows.
+- `X-Max-Credits` (integer, optional) Refuse the request if its maximum charge exceeds this ceiling.
+- `X-Workflow-Id` (string, optional) Optional printable identifier for grouping charges in a research workflow.
+
+Response fields: `instrument_id` (string), `symbol` (string), `settlement_date` (string), `issuer_name` (string), `market_class` (string), `short_interest_shares` (number), `previous_short_interest_shares` (number), `change_shares` (number), `change_pct` (number), `avg_daily_volume` (number), `days_to_cover` (number), `filed_shares_outstanding` (number), `shares_as_of_date` (string), `short_pct_of_shares_outstanding` (number), `stock_split_flag` (string), `revision_flag` (string)
+
+```sh
+curl 'https://api.quantset.dev/api/v1/settled-short-interest?ticker=us:GME&limit=12' -H 'X-API-Key: YOUR_API_KEY'
+```
+
 #### Agent research context pack
 
 `GET /api/v1/context` · `get_agent_context_pack` · eligible API key
@@ -394,10 +415,11 @@ curl 'https://api.quantset.dev/api/v1/capabilities'
 
 `GET /api/v1/instruments` · `search_instruments` · sandbox sample key
 
-Search or page through US, global, crypto, and index instruments, ranked by relevance when q is supplied.
+Search or page through US, global, crypto, and index instruments by symbol, company or former name, SEC CIK, or ETF ISIN, ranked by relevance when q is supplied.
 
 - `namespace` (us | global | crypto | index, optional) Limit results to us, global, crypto, or index.
-- `q` (string, optional) Search by symbol, listing name, sector or exact ETF ISIN
+- `q` (string, optional) Search by symbol, listing or former company name, sector, SEC CIK, or exact ETF ISIN
+- `cik` (string, optional) Exact 1 to 10 digit SEC CIK filter (e.g. 0000320193 or 320193)
 - `country` (string, optional) Exact country or comma-separated countries (e.g. United-States,Japan)
 - `exclude_country` (string, optional) Comma-separated countries to exclude
 - `exchange` (string, optional) Exact exchange or comma-separated exchanges (e.g. NASDAQ,LSE)
@@ -446,7 +468,7 @@ curl 'https://api.quantset.dev/api/v1/instruments/us:NVDA' -H 'X-API-Key: mw_dem
 
 `GET /api/v1/etf-profile` · `get_etf_profile` · sandbox sample key
 
-Read the structure, benchmark, expenses and exposure profile for a US ETF, unit investment trust or grantor trust. Use ETF holdings for its dated constituent weights.
+Read the structure, benchmark, expense ratio (TER), assets and exposure profile for a US-registered ETF, trust, or non-US / UCITS ETF (e.g. IVV, global:EXS1.DE, global:VWCE.DE, global:CSPX.L). Use ETF holdings for dated constituent weights.
 
 - `ticker` (string, required) Catalog selector, such as NVDA, 7203.T, or a canonical ID such as us:NVDA.
 - `snapshot_id` (string, optional) Pin the request to one immutable snapshot so a read across several pages stays consistent.
@@ -454,7 +476,7 @@ Read the structure, benchmark, expenses and exposure profile for a US ETF, unit 
 - `X-Max-Credits` (integer, optional) Refuse the request if its maximum charge exceeds this ceiling.
 - `X-Workflow-Id` (string, optional) Optional printable identifier for grouping charges in a research workflow.
 
-Response fields: `instrument_id` (string), `symbol` (string), `series_id` (string), `class_id` (string), `cik` (string), `official_fund_name` (string), `sponsor` (string), `exchange` (string), `asset_class` (string), `backing_type` (string), `fund_category` (string), `category_basis` (filed | derived-holdings | sec_10k_xbrl | sec_prospectus | provider_profile | unclassified), `is_index_fund` (boolean), `is_leveraged_or_inverse_index` (boolean), `is_rule_18f4_derivatives` (boolean), `direction` (long | inverse), `daily_target_multiple` (number), `multiple_basis` (derived | filed_unleveraged_index), `corroboration_status` (corroborated | disagreement | not_leveraged | insufficient_data), `net_assets_usd` (number), `net_assets_scope` (fund | series_all_classes), `share_class_assets_usd` (number), `physical_equity_usd` (number), `swap_notional_usd` (number), `swap_unrealized_usd` (number), `swap_exposure_usd` (number), `futures_notional_usd` (number), `computed_exposure_ratio` (number), `weighted_maturity_years` (number), `weighted_coupon_pct` (number), `us_treasury_pct` (number), `investment_grade_pct` (number), `high_yield_pct` (number), `credit_quality` (string), `benchmark_index` (string), `benchmark_index_identifier` (string), `benchmark_instrument_id` (string), `underlying_instrument_id` (string), `underlying_symbol` (string), `underlying_isin` (string), `underlying_name` (string), `management_fee_pct` (number), `expense_ratio_pct` (number), `expense_ratio_basis` (string), `ncen_accession` (string), `ncen_report_date` (string), `ncen_filed_at` (string), `nport_accession` (string), `nport_report_date` (string), `nport_filed_at` (string), `quality_issues` (array)
+Response fields: `instrument_id` (string), `symbol` (string), `series_id` (string), `class_id` (string), `cik` (string), `isin` (string), `official_fund_name` (string), `sponsor` (string), `exchange` (string), `asset_class` (string), `backing_type` (string), `fund_category` (string), `category_basis` (filed | derived-holdings | sec_10k_xbrl | sec_prospectus | provider_profile | unclassified), `is_index_fund` (boolean), `is_leveraged_or_inverse_index` (boolean), `is_rule_18f4_derivatives` (boolean), `direction` (long | inverse), `daily_target_multiple` (number), `multiple_basis` (derived | filed_unleveraged_index), `corroboration_status` (corroborated | disagreement | not_leveraged | insufficient_data), `net_assets` (number), `financial_currency` (string), `net_assets_usd` (number), `net_assets_scope` (fund | series_all_classes), `share_class_assets_usd` (number), `physical_equity_usd` (number), `swap_notional_usd` (number), `swap_unrealized_usd` (number), `swap_exposure_usd` (number), `futures_notional_usd` (number), `computed_exposure_ratio` (number), `weighted_maturity_years` (number), `weighted_coupon_pct` (number), `us_treasury_pct` (number), `investment_grade_pct` (number), `high_yield_pct` (number), `credit_quality` (string), `benchmark_index` (string), `benchmark_index_identifier` (string), `benchmark_instrument_id` (string), `underlying_instrument_id` (string), `underlying_symbol` (string), `underlying_isin` (string), `underlying_name` (string), `management_fee_pct` (number), `expense_ratio_pct` (number), `expense_ratio_basis` (string), `ncen_accession` (string), `ncen_report_date` (string), `ncen_filed_at` (string), `nport_accession` (string), `nport_report_date` (string), `nport_filed_at` (string), `observed_on` (string), `quality_issues` (array)
 
 ```sh
 curl 'https://api.quantset.dev/api/v1/etf-profile?ticker=IVV' -H 'X-API-Key: mw_demo'
@@ -464,7 +486,7 @@ curl 'https://api.quantset.dev/api/v1/etf-profile?ticker=IVV' -H 'X-API-Key: mw_
 
 `GET /api/v1/etf-holdings` · `get_etf_holdings` · sandbox sample key
 
-Dated equity constituents, weights, share counts, market values, ISINs and canonical US/global instrument IDs across 1,800+ US and international ETFs from SEC Form N-PORT (175,000+ holdings) and dated portfolio disclosures.
+Dated equity, fixed-income/Treasury, and grantor-trust holdings, weights, share or par balances, market values, ISINs and canonical instrument IDs across US Form N-PORT ETFs (e.g. IVV, SGOV, IEF), SEC 10-Q/10-K physical commodity/crypto trusts (e.g. GLD, SLV, IBIT), and global/UCITS ETFs (e.g. global:EXS1.DE).
 
 - `ticker` (string, required) Catalog selector, such as NVDA, 7203.T, or a canonical ID such as us:NVDA.
 - `q` (string, optional) Search text, matched against ticker, exchange, country and name.
@@ -476,7 +498,7 @@ Dated equity constituents, weights, share counts, market values, ISINs and canon
 - `X-Max-Credits` (integer, optional) Refuse the request if its maximum charge exceeds this ceiling.
 - `X-Workflow-Id` (string, optional) Optional printable identifier for grouping charges in a research workflow.
 
-Response fields: `fund_instrument_id` (string), `fund_symbol` (string), `fund_name` (string), `as_of` (string), `filing_date` (string), `constituent_instrument_id` (string), `ticker` (string), `issuer` (string), `country` (string), `exchange` (string), `sector` (string), `weight_pct` (number), `shares` (number), `market_value` (number), `isin` (string), `market_currency` (string), `holdings_basis` (regulatory_nport | publisher_feed | top_holdings_supplement)
+Response fields: `fund_instrument_id` (string), `fund_symbol` (string), `fund_name` (string), `as_of` (string), `filing_date` (string), `constituent_instrument_id` (string), `ticker` (string), `issuer` (string), `country` (string), `exchange` (string), `sector` (string), `weight_pct` (number), `shares` (number), `market_value` (number), `isin` (string), `market_currency` (string), `holdings_basis` (regulatory_nport | regulatory_sec_10q_10k | publisher_feed | top_holdings_supplement)
 
 ```sh
 curl 'https://api.quantset.dev/api/v1/etf-holdings?ticker=IVV&limit=20' -H 'X-API-Key: mw_demo'
@@ -495,7 +517,7 @@ Reverse lookup showing which tracked ETFs hold a given US or international equit
 - `X-Max-Credits` (integer, optional) Refuse the request if its maximum charge exceeds this ceiling.
 - `X-Workflow-Id` (string, optional) Optional printable identifier for grouping charges in a research workflow.
 
-Response fields: `fund_instrument_id` (string), `fund_symbol` (string), `fund_name` (string), `as_of` (string), `filing_date` (string), `constituent_instrument_id` (string), `ticker` (string), `issuer` (string), `country` (string), `exchange` (string), `sector` (string), `weight_pct` (number), `shares` (number), `market_value` (number), `isin` (string), `market_currency` (string), `holdings_basis` (regulatory_nport | publisher_feed | top_holdings_supplement)
+Response fields: `fund_instrument_id` (string), `fund_symbol` (string), `fund_name` (string), `as_of` (string), `filing_date` (string), `constituent_instrument_id` (string), `ticker` (string), `issuer` (string), `country` (string), `exchange` (string), `sector` (string), `weight_pct` (number), `shares` (number), `market_value` (number), `isin` (string), `market_currency` (string), `holdings_basis` (regulatory_nport | regulatory_sec_10q_10k | publisher_feed | top_holdings_supplement)
 
 ```sh
 curl 'https://api.quantset.dev/api/v1/etf-exposures?ticker=us:NVDA' -H 'X-API-Key: mw_demo'
@@ -718,7 +740,7 @@ Income statements, balance sheets or cash flow statements for up to 100 US or gl
 - `X-Max-Credits` (integer, optional) Refuse the request if its maximum charge exceeds this ceiling.
 - `X-Workflow-Id` (string, optional) Optional printable identifier for grouping charges in a research workflow.
 
-Response fields: `instrument_id` (string), `period_end` (string), `period_start` (string), `available_at` (string), `period` (annual | quarterly), `period_basis` (annual | discrete_quarter | instant | mixed_fiscal_ytd_and_discrete), `currency` (string), `values` (string), `eps_method` (string), `accession` (string), `form` (string), `concepts` (object), `quality_issues` (array)
+Response fields: `instrument_id` (string), `period_end` (string), `period_start` (string), `available_at` (string), `period` (annual | quarterly), `period_basis` (annual | discrete_quarter | instant | mixed_fiscal_ytd_and_discrete), `currency` (string), `values` (object), `eps_method` (string), `accession` (string), `form` (string), `concepts` (object), `quality_issues` (array)
 
 ```sh
 curl 'https://api.quantset.dev/api/v1/financial-statements/income?tickers=NVDA&period=annual&limit_per_instrument=2' -H 'X-API-Key: mw_demo'
@@ -869,7 +891,7 @@ curl 'https://api.quantset.dev/api/v1/analyst-ratings?ticker=us:NVDA&limit=12' -
 
 `GET /api/v1/earnings` · `get_earnings` · sandbox sample key
 
-Reported EPS against consensus estimate, with percentage surprise.
+Reported EPS against consensus estimate and percentage surprise, enriched with second-level SEC Form 8-K Item 2.02 acceptance_datetime, NYSE market_session (pre_market, regular, after_hours, non_trading_day), and effective_trade_date.
 
 - `ticker` (string, required) Catalog selector, such as NVDA, 7203.T, or a canonical ID such as us:NVDA.
 - `limit` (integer, optional, default 8) Maximum number of rows to return.
@@ -879,7 +901,7 @@ Reported EPS against consensus estimate, with percentage surprise.
 - `X-Max-Credits` (integer, optional) Refuse the request if its maximum charge exceeds this ceiling.
 - `X-Workflow-Id` (string, optional) Optional printable identifier for grouping charges in a research workflow.
 
-Response fields: `instrument_id` (string), `period_end` (string), `actual_eps` (number), `estimated_eps` (number), `surprise_pct` (number)
+Response fields: `instrument_id` (string), `period_end` (string), `actual_eps` (number), `estimated_eps` (number), `surprise_pct` (number), `announcement_date` (string), `acceptance_datetime` (string), `market_session` (pre_market | regular | after_hours | non_trading_day), `effective_trade_date` (string), `accession_number` (string), `filing_url` (string), `timing_basis` (sec_8k_item_2_02 | earnings_calendar)
 
 ```sh
 curl 'https://api.quantset.dev/api/v1/earnings?ticker=us:NVDA&limit=8' -H 'X-API-Key: mw_demo'
@@ -1192,6 +1214,31 @@ Response fields: `politician` (string), `chamber` (string), `party` (string), `s
 
 ```sh
 curl 'https://api.quantset.dev/api/v1/politician-trades?limit=25' -H 'X-API-Key: YOUR_API_KEY'
+```
+
+#### US delistings & SEC Form 25 / Form 15 exits
+
+`GET /api/v1/delistings` · `get_delistings` · eligible API key
+
+Survivorship-bias-free US equity delistings, SEC Form 25 exchange removals and Form 15 deregistrations with 8-K M&A (Item 2.01/5.01), bankruptcy (Item 1.03) and compliance (Item 3.01) exit reasons, former names and historical price/statement links.
+
+- `ticker` (string, optional) Optional US ticker or canonical ID (including delisted or predecessor symbols such as XLNX, SGEN, us:SNDK.2016).
+- `issuer_cik` (string, optional) Optional 1 to 10 digit SEC CIK.
+- `q` (string, optional) Case-insensitive search across company name, former names, and ticker.
+- `reason` (merger_or_acquisition | bankruptcy_or_liquidation | exchange_compliance_delisting | exchange_delisting | deregistered | inactive_catalog, optional) Filter by delisting or deregistration reason.
+- `start` (string, optional) Earliest delisted_date YYYY-MM-DD.
+- `end` (string, optional) Latest delisted_date YYYY-MM-DD.
+- `limit` (integer, optional, default 50) Maximum number of rows to return.
+- `cursor` (string, optional) Opaque continuation. Pass it unchanged with the original filters and snapshot_id.
+- `snapshot_id` (string, optional) Pin the request to one immutable snapshot so a read across several pages stays consistent.
+- `format` (json | csv, optional, default json) Return a JSON page or UTF-8 CSV rows.
+- `X-Max-Credits` (integer, optional) Refuse the request if its maximum charge exceeds this ceiling.
+- `X-Workflow-Id` (string, optional) Optional printable identifier for grouping charges in a research workflow.
+
+Response fields: `instrument_id` (string), `symbol` (string), `cik` (string), `company_name` (string), `exchange` (string), `sic` (string), `sic_description` (string), `delisted_date` (string), `latest_price_date` (string), `has_financials` (boolean), `reason` (merger_or_acquisition | bankruptcy_or_liquidation | exchange_compliance_delisting | exchange_delisting | deregistered | inactive_catalog), `reason_basis` (sec_filing_items | sec_terminal_form | catalog_price_cessation), `terminal_form` (string), `terminal_filing_date` (string), `terminal_accession` (string), `terminal_filing_url` (string), `deregistration_form` (string), `deregistration_date` (string), `deregistration_accession` (string), `deregistration_filing_url` (string), `corroborating_8k_items` (array), `last_periodic_form` (string), `last_periodic_filing_date` (string), `former_names` (array)
+
+```sh
+curl 'https://api.quantset.dev/api/v1/delistings?reason=merger_or_acquisition&limit=25' -H 'X-API-Key: YOUR_API_KEY'
 ```
 
 #### Insider activity summary
@@ -1803,10 +1850,23 @@ curl 'https://api.quantset.dev/api/v1/partner-catalog'
 Create an account (201) or rotate an unconfirmed, unfunded account key (200). Confirmed or funded accounts return 409. Save the returned key immediately.
 
 
-Response fields: `api_key` (string), `email` (string), `agent_name` (string), `plan` (string), `status` (string), `trial_credits_remaining` (integer), `checkout_link_endpoint` (string), `feedback_endpoint` (string), `docs_url` (string), `message` (string)
+Response fields: `api_key` (string), `email` (string), `agent_name` (string), `plan` (string), `status` (string), `trial_credits_remaining` (integer), `usage_endpoint` (string), `checkout_link_endpoint` (string), `feedback_endpoint` (string), `docs_url` (string), `message` (string)
 
 ```sh
 curl -X POST 'https://api.quantset.dev/api/v1/agent/signup' -H 'Content-Type: application/json' --data '{"email":"YOUR_ACCOUNT_EMAIL","agent_name":"Research agent"}'
+```
+
+#### Get agent account status
+
+`GET /api/v1/agent/status` · `get_agent_account_status` · sandbox sample key
+
+Inspect remaining spendable credits, active plan tier, rate limits, and pre-minted 1-click owner top-up URLs for 0 credits.
+
+
+Response fields: `account_id` (string), `key_id` (string), `plan` (string), `effective_tier` (string), `status` (active | credits_exhausted | sandbox_sample_only), `can_make_paid_requests` (boolean), `email_verified` (boolean), `account_confirmed` (boolean), `wallet` (object), `limits` (object), `checkout_url` (string), `subscription_checkout_url` (string), `upgrade_url` (string), `checkout_link_endpoint` (string), `x402_enabled` (boolean), `owner_message` (string)
+
+```sh
+curl 'https://api.quantset.dev/api/v1/agent/status' -H 'X-API-Key: mw_demo'
 ```
 
 #### Create an agent checkout link
@@ -1845,7 +1905,7 @@ curl -X POST 'https://api.quantset.dev/api/v1/feedback' -H 'X-API-Key: mw_demo' 
 
 Every tool reads data except `submit_feedback`, which sends a note to QuantSet.
 
-- `get_rate_card` Get the published credit rate card
+- `get_rate_card` Get credit rate card, account balance and 1-click top-up link
 - `get_capabilities` Get market coverage and status
 - `list_instruments` Find market instruments
 - `get_quotes` Get latest quotes
