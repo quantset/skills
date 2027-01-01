@@ -301,7 +301,7 @@ Search 70,000+ listings across 67 countries, inspect ETF constituent weights, an
 
 #### Options chain & implied move
 
-`GET /api/v1/options` · `get_options_chain` · eligible API key
+`GET /api/v1/options` · `get_options_chain` · sandbox sample key
 
 Listed US options chain with ATM implied volatility, ATM straddle implied_move_pct, put/call volume & open-interest ratios, and strike contracts. This operation uses live observations and reports provenance.observed_at in UTC. Historical generation replay is unavailable.
 
@@ -315,12 +315,12 @@ Listed US options chain with ATM implied volatility, ATM straddle implied_move_p
 Response fields: `instrument_id` (string), `underlying_price` (number), `expiration_dates` (array), `selected_expiration` (string), `atm_strike` (number), `atm_implied_volatility_pct` (number), `implied_move_pct` (number), `put_call_volume_ratio` (number), `put_call_open_interest_ratio` (number), `calls` (array), `puts` (array)
 
 ```sh
-curl 'https://api.quantset.dev/api/v1/options?ticker=us:NVDA' -H 'X-API-Key: YOUR_API_KEY'
+curl 'https://api.quantset.dev/api/v1/options?ticker=us:NVDA' -H 'X-API-Key: mw_demo'
 ```
 
 #### FINRA daily short-sale volume
 
-`GET /api/v1/short-volume` · `get_short_volume` · eligible API key
+`GET /api/v1/short-volume` · `get_short_volume` · sandbox sample key
 
 Official FINRA Consolidated Reg-SHO daily short volume, short-exempt volume, total volume and short_volume_ratio_pct.
 
@@ -334,12 +334,12 @@ Official FINRA Consolidated Reg-SHO daily short volume, short-exempt volume, tot
 Response fields: `instrument_id` (string), `date` (string), `short_volume` (number), `short_exempt_volume` (number), `total_volume` (number), `short_volume_ratio_pct` (number), `markets` (string)
 
 ```sh
-curl 'https://api.quantset.dev/api/v1/short-volume?ticker=us:NVDA&days=10' -H 'X-API-Key: YOUR_API_KEY'
+curl 'https://api.quantset.dev/api/v1/short-volume?ticker=us:NVDA&days=10' -H 'X-API-Key: mw_demo'
 ```
 
 #### FINRA bi-monthly settled short interest
 
-`GET /api/v1/settled-short-interest` · `get_settled_short_interest` · eligible API key
+`GET /api/v1/settled-short-interest` · `get_settled_short_interest` · sandbox sample key
 
 Official bi-monthly FINRA Consolidated Short Interest across NYSE, Nasdaq and OTC equities, including settled short_interest_shares, days_to_cover, prior-period change % and corroborated short_pct_of_shares_outstanding.
 
@@ -355,12 +355,12 @@ Official bi-monthly FINRA Consolidated Short Interest across NYSE, Nasdaq and OT
 Response fields: `instrument_id` (string), `symbol` (string), `settlement_date` (string), `issuer_name` (string), `market_class` (string), `short_interest_shares` (number), `previous_short_interest_shares` (number), `change_shares` (number), `change_pct` (number), `avg_daily_volume` (number), `days_to_cover` (number), `filed_shares_outstanding` (number), `shares_as_of_date` (string), `short_pct_of_shares_outstanding` (number), `stock_split_flag` (string), `revision_flag` (string)
 
 ```sh
-curl 'https://api.quantset.dev/api/v1/settled-short-interest?ticker=us:GME&limit=12' -H 'X-API-Key: YOUR_API_KEY'
+curl 'https://api.quantset.dev/api/v1/settled-short-interest?ticker=us:NVDA&limit=12' -H 'X-API-Key: mw_demo'
 ```
 
 #### Agent research context pack
 
-`GET /api/v1/context` · `get_agent_context_pack` · eligible API key
+`GET /api/v1/context` · `get_agent_context_pack` · sandbox sample key
 
 One-call, token-budgeted research bundle combining identity, snapshot multiples, 4-year highlights, top Form 13F holders, peers and recent news. This operation uses live observations and reports provenance.observed_at in UTC. Historical generation replay is unavailable.
 
@@ -372,7 +372,7 @@ One-call, token-budgeted research bundle combining identity, snapshot multiples,
 Response fields: `instrument_id` (string), `instrument` (object), `snapshot` (object), `annual_highlights` (array), `top_13f_holders` (array), `peers` (array), `recent_news` (array)
 
 ```sh
-curl 'https://api.quantset.dev/api/v1/context?ticker=us:NVDA' -H 'X-API-Key: YOUR_API_KEY'
+curl 'https://api.quantset.dev/api/v1/context?ticker=us:NVDA' -H 'X-API-Key: mw_demo'
 ```
 
 #### Whole-market quote snapshot
@@ -546,7 +546,7 @@ curl -X POST 'https://api.quantset.dev/api/v1/financial-statements/line-items' -
 
 #### All three financial statements
 
-`GET /api/v1/financial-statements/all` · `get_all_financial_statements` · eligible API key
+`GET /api/v1/financial-statements/all` · `get_all_financial_statements` · sandbox sample key
 
 Income statements, balance sheets and cash flow statements for one US or global company in a single call.
 
@@ -561,12 +561,12 @@ Income statements, balance sheets and cash flow statements for one US or global 
 Response fields: `instrument_id` (string), `period` (string), `income_statements` (array), `balance_sheets` (array), `cash_flow_statements` (array)
 
 ```sh
-curl 'https://api.quantset.dev/api/v1/financial-statements/all?ticker=us:NVDA&period=annual&limit=2' -H 'X-API-Key: YOUR_API_KEY'
+curl 'https://api.quantset.dev/api/v1/financial-statements/all?ticker=us:NVDA&period=annual&limit=2' -H 'X-API-Key: mw_demo'
 ```
 
 #### As-reported XBRL statements
 
-`GET /api/v1/financial-statements/as-reported` · `get_as_reported_statements` · eligible API key
+`GET /api/v1/financial-statements/as-reported` · `get_as_reported_statements` · sandbox sample key
 
 Company-reported SEC XBRL line items grouped by accession number and period end without standardization.
 
@@ -581,7 +581,7 @@ Company-reported SEC XBRL line items grouped by accession number and period end 
 Response fields: `instrument_id` (string), `cik` (string), `accession_number` (string), `form_type` (string), `filed_date` (string), `period_start` (string), `period_end` (string), `currency_or_units` (array), `fact_count` (integer), `facts` (object), `statements` (object)
 
 ```sh
-curl 'https://api.quantset.dev/api/v1/financial-statements/as-reported?ticker=us:NVDA&form=10-K&limit=2' -H 'X-API-Key: YOUR_API_KEY'
+curl 'https://api.quantset.dev/api/v1/financial-statements/as-reported?ticker=us:NVDA&form=10-K&limit=2' -H 'X-API-Key: mw_demo'
 ```
 
 #### DSL screener filter catalog
@@ -617,7 +617,7 @@ curl -X POST 'https://api.quantset.dev/api/v1/screener/search' -H 'X-API-Key: YO
 
 #### Historical financial ratios & efficiency metrics
 
-`GET /api/v1/financial-metrics` · `get_historical_financial_metrics` · eligible API key
+`GET /api/v1/financial-metrics` · `get_historical_financial_metrics` · sandbox sample key
 
 36 annual, quarterly or TTM valuation, profitability, working-capital efficiency (DSO, asset/inventory/receivables turnover, operating cycle), liquidity (current/quick/cash/OCF ratios), leverage and YoY growth metrics, with optional point-in-time as_of.
 
@@ -633,7 +633,7 @@ curl -X POST 'https://api.quantset.dev/api/v1/screener/search' -H 'X-API-Key: YO
 Response fields: `instrument_id` (string), `symbol` (string), `report_period` (string), `period` (string), `currency` (string), `filing_date` (string), `accession_number` (string), `form_type` (string), `price` (number), `market_cap` (number), `enterprise_value` (number), `pe_ratio` (number), `pb_ratio` (number), `ps_ratio` (number), `ev_to_ebitda` (number), `ev_to_revenue` (number), `peg_ratio` (number), `fcf_yield_pct` (number), `payout_ratio_pct` (number), `gross_margin_pct` (number), `operating_margin_pct` (number), `net_margin_pct` (number), `roe_pct` (number), `roa_pct` (number), `roic_pct` (number), `asset_turnover` (number), `inventory_turnover` (number), `receivables_turnover` (number), `days_sales_outstanding` (number), `operating_cycle_days` (number), `working_capital_turnover` (number), `current_ratio` (number), `quick_ratio` (number), `cash_ratio` (number), `operating_cash_flow_ratio` (number), `debt_to_equity` (number), `debt_to_assets` (number), `interest_coverage` (number), `rev_growth_yoy_pct` (number), `operating_income_growth_yoy_pct` (number), `ebitda_growth_yoy_pct` (number), `net_income_growth_yoy_pct` (number), `eps_growth_yoy_pct` (number), `fcf_growth_yoy_pct` (number), `book_value_growth_yoy_pct` (number), `diluted_eps` (number), `book_value_per_share` (number), `fcf_per_share` (number)
 
 ```sh
-curl 'https://api.quantset.dev/api/v1/financial-metrics?ticker=us:NVDA&period=annual&limit=8' -H 'X-API-Key: YOUR_API_KEY'
+curl 'https://api.quantset.dev/api/v1/financial-metrics?ticker=us:NVDA&period=annual&limit=8' -H 'X-API-Key: mw_demo'
 ```
 
 #### Instrument snapshot
@@ -790,7 +790,7 @@ curl 'https://api.quantset.dev/api/v1/earnings/feed?limit=25' -H 'X-API-Key: YOU
 
 #### Earnings release guidance, non-GAAP & KPIs
 
-`GET /api/v1/earnings-releases` · `get_earnings_releases` · eligible API key
+`GET /api/v1/earnings-releases` · `get_earnings_releases` · sandbox sample key
 
 Verbatim forward guidance, non-GAAP reconciliations and operating KPI citations extracted from Form 8-K Item 2.02 and Exhibit 99.1. This operation uses live observations and reports provenance.observed_at in UTC. Historical generation replay is unavailable.
 
@@ -803,12 +803,12 @@ Verbatim forward guidance, non-GAAP reconciliations and operating KPI citations 
 Response fields: `instrument_id` (string), `accession_number` (string), `filing_date` (string), `report_date` (string), `filing_url` (string), `guidance` (array), `non_gaap` (array), `kpis` (array)
 
 ```sh
-curl 'https://api.quantset.dev/api/v1/earnings-releases?ticker=us:NVDA&limit=2' -H 'X-API-Key: YOUR_API_KEY'
+curl 'https://api.quantset.dev/api/v1/earnings-releases?ticker=us:NVDA&limit=2' -H 'X-API-Key: mw_demo'
 ```
 
 #### Company and market news
 
-`GET /api/v1/news` · `get_market_news` · eligible API key
+`GET /api/v1/news` · `get_market_news` · sandbox sample key
 
 Read live financial headlines by ticker or market topic, with original article citations. The result reports the retrieval time. This operation uses live observations and reports provenance.observed_at in UTC. Historical generation replay is unavailable.
 
@@ -822,12 +822,12 @@ Read live financial headlines by ticker or market topic, with original article c
 Response fields: `title` (string), `publisher` (string), `published_at` (string), `url` (string), `related_instrument_ids` (array)
 
 ```sh
-curl 'https://api.quantset.dev/api/v1/news?ticker=us:NVDA&limit=10' -H 'X-API-Key: YOUR_API_KEY'
+curl 'https://api.quantset.dev/api/v1/news?ticker=us:NVDA&limit=10' -H 'X-API-Key: mw_demo'
 ```
 
 #### Analyst price targets, buy/hold/sell counts & profile
 
-`GET /api/v1/analyst-consensus` · `get_analyst_consensus` · eligible API key
+`GET /api/v1/analyst-consensus` · `get_analyst_consensus` · sandbox sample key
 
 Read price targets, current recommendation counts and available company profile fields for one US or global equity listing. Pin snapshot_id for an archived observation. An unpinned read can fall back to live data.
 
@@ -840,7 +840,7 @@ Read price targets, current recommendation counts and available company profile 
 Response fields: `instrument_id` (string), `symbol` (string), `name` (string), `quote_currency` (string), `financial_currency` (string), `current_price` (number), `target_mean_price` (number), `target_median_price` (number), `target_high_price` (number), `target_low_price` (number), `upside_pct` (number), `analyst_count` (integer), `recommendation_key` (string), `strong_buy` (integer), `buy` (integer), `hold` (integer), `sell` (integer), `strong_sell` (integer), `forward_pe` (number), `peg_ratio` (number), `beta` (number), `shares_short` (number), `short_pct_of_float` (number), `held_pct_insiders` (number), `held_pct_institutions` (number), `next_earnings_date` (string), `website` (string), `employees` (integer), `business_summary` (string), `observed_on` (string)
 
 ```sh
-curl 'https://api.quantset.dev/api/v1/analyst-consensus?ticker=us:NVDA' -H 'X-API-Key: YOUR_API_KEY'
+curl 'https://api.quantset.dev/api/v1/analyst-consensus?ticker=us:NVDA' -H 'X-API-Key: mw_demo'
 ```
 
 #### Analyst estimates
@@ -852,8 +852,12 @@ EPS and revenue forecasts for US and global equity listings, with contributor co
 - `ticker` (string, required) Catalog selector, such as NVDA, 7203.T, or a canonical ID such as us:NVDA.
 - `metric` (eps | revenue, optional, default eps) Which estimate to return: eps or revenue.
 - `as_of` (string, optional) Only return estimates recorded on or before this date, YYYY-MM-DD.
+- `start` (string, optional) Earliest observation date (as_of >= start) for historical revision queries
+- `period` (string, optional) Optional forecast bucket filter, e.g. Current Quarter, Next Quarter, Current Year, Next Year, 0q, +1q, 0y, +1y
 - `history` (boolean, optional, default False) Include historical forecast periods in addition to active named buckets
+- `revisions` (boolean, optional, default False) Return all dated point-in-time consensus revision snapshots instead of collapsing to the latest snapshot per forecast period
 - `limit` (integer, optional, default 20) Maximum number of rows to return.
+- `cursor` (string, optional) Opaque continuation. Pass it unchanged with the original filters and snapshot_id.
 - `snapshot_id` (string, optional) Pin the request to one immutable snapshot so a read across several pages stays consistent.
 - `format` (json | csv, optional, default json) Return a JSON page or UTF-8 CSV rows.
 - `X-Max-Credits` (integer, optional) Refuse the request if its maximum charge exceeds this ceiling.
@@ -974,7 +978,7 @@ curl 'https://api.quantset.dev/api/v1/webhooks' -H 'X-API-Key: YOUR_API_KEY'
 
 #### SEC filings index
 
-`GET /api/v1/sec/filings` · `get_sec_filings` · eligible API key
+`GET /api/v1/sec/filings` · `get_sec_filings` · sandbox sample key
 
 Live and historical SEC filings (10-K, 10-Q, 8-K, Form 4, Form 144, 13D/13G, S-1) by ticker, issuer CIK or market-wide. This operation uses live observations and reports provenance.observed_at in UTC. Historical generation replay is unavailable.
 
@@ -991,7 +995,7 @@ Live and historical SEC filings (10-K, 10-Q, 8-K, Form 4, Form 144, 13D/13G, S-1
 Response fields: `accession_number` (string), `cik` (string), `instrument_id` (string), `symbol` (string), `company_name` (string), `filer_name` (string), `form_type` (string), `filing_date` (string), `report_date` (string), `items` (array), `primary_document` (string), `filing_url` (string)
 
 ```sh
-curl 'https://api.quantset.dev/api/v1/sec/filings?ticker=us:NVDA&limit=20' -H 'X-API-Key: YOUR_API_KEY'
+curl 'https://api.quantset.dev/api/v1/sec/filings?ticker=us:NVDA&limit=20' -H 'X-API-Key: mw_demo'
 ```
 
 #### Institutional portfolio by manager
@@ -1041,7 +1045,7 @@ curl 'https://api.quantset.dev/api/v1/sec/filing-types'
 
 #### SEC 10-K, 10-Q & 8-K section text
 
-`GET /api/v1/sec/filing-sections` · `get_sec_filing_sections` · eligible API key
+`GET /api/v1/sec/filing-sections` · `get_sec_filing_sections` · sandbox sample key
 
 Clean text of specific SEC filing sections such as Item 1A Risk Factors, Item 7 MD&A, or 8-K Item 2.02. This operation uses live observations and reports provenance.observed_at in UTC. Historical generation replay is unavailable.
 
@@ -1057,12 +1061,12 @@ Clean text of specific SEC filing sections such as Item 1A Risk Factors, Item 7 
 Response fields: `instrument_id` (string), `cik` (string), `accession_number` (string), `form_type` (string), `filing_date` (string), `item` (string), `title` (string), `text` (string), `filing_url` (string)
 
 ```sh
-curl 'https://api.quantset.dev/api/v1/sec/filing-sections?ticker=us:NVDA&form=10-K&item=1A' -H 'X-API-Key: YOUR_API_KEY'
+curl 'https://api.quantset.dev/api/v1/sec/filing-sections?ticker=us:NVDA&form=10-K&item=1A' -H 'X-API-Key: mw_demo'
 ```
 
 #### Cited SEC filing & proxy search
 
-`GET /api/v1/sec/filing-search` · `search_filing_text` · eligible API key
+`GET /api/v1/sec/filing-search` · `search_filing_text` · sandbox sample key
 
 Search recent 10-K, 10-Q, 8-K, DEF 14A proxy and 20-F filings for verbatim paragraph excerpts with W3C #:~:text= deep-link SEC citations. This operation uses live observations and reports provenance.observed_at in UTC. Historical generation replay is unavailable.
 
@@ -1077,12 +1081,12 @@ Search recent 10-K, 10-Q, 8-K, DEF 14A proxy and 20-F filings for verbatim parag
 Response fields: `instrument_id` (string), `accession_number` (string), `form_type` (string), `filing_date` (string), `item` (string), `excerpt` (string), `filing_url` (string), `citation_url` (string)
 
 ```sh
-curl 'https://api.quantset.dev/api/v1/sec/filing-search?ticker=us:NVDA&q=data+center&forms=10-K&limit=5' -H 'X-API-Key: YOUR_API_KEY'
+curl 'https://api.quantset.dev/api/v1/sec/filing-search?ticker=us:NVDA&q=data+center&forms=10-K&limit=5' -H 'X-API-Key: mw_demo'
 ```
 
 #### Structured forward earnings guidance
 
-`GET /api/v1/kpi/guidance` · `get_kpi_guidance` · eligible API key
+`GET /api/v1/kpi/guidance` · `get_kpi_guidance` · sandbox sample key
 
 Numeric forward guidance ranges (low, high, midpoint, unit, period) extracted from 8-K earnings releases with #:~:text= SEC deep links. This operation uses live observations and reports provenance.observed_at in UTC. Historical generation replay is unavailable.
 
@@ -1095,12 +1099,12 @@ Numeric forward guidance ranges (low, high, midpoint, unit, period) extracted fr
 Response fields: `instrument_id` (string), `symbol` (string), `accession_number` (string), `filing_date` (string), `period` (string), `metric_name` (string), `low` (number), `high` (number), `midpoint` (number), `unit` (string), `excerpt` (string), `citation_url` (string)
 
 ```sh
-curl 'https://api.quantset.dev/api/v1/kpi/guidance?ticker=us:NVDA&limit=2' -H 'X-API-Key: YOUR_API_KEY'
+curl 'https://api.quantset.dev/api/v1/kpi/guidance?ticker=us:NVDA&limit=2' -H 'X-API-Key: mw_demo'
 ```
 
 #### Structured non-GAAP metrics
 
-`GET /api/v1/kpi/non-gaap` · `get_kpi_non_gaap` · eligible API key
+`GET /api/v1/kpi/non-gaap` · `get_kpi_non_gaap` · sandbox sample key
 
 Adjusted EPS, Adjusted EBITDA, Adjusted Operating Income and Free Cash Flow extracted from 8-K earnings releases with #:~:text= SEC deep links. This operation uses live observations and reports provenance.observed_at in UTC. Historical generation replay is unavailable.
 
@@ -1113,12 +1117,12 @@ Adjusted EPS, Adjusted EBITDA, Adjusted Operating Income and Free Cash Flow extr
 Response fields: `instrument_id` (string), `symbol` (string), `accession_number` (string), `filing_date` (string), `period` (string), `metric_name` (string), `value` (number), `unit` (string), `excerpt` (string), `citation_url` (string)
 
 ```sh
-curl 'https://api.quantset.dev/api/v1/kpi/non-gaap?ticker=us:NVDA&limit=2' -H 'X-API-Key: YOUR_API_KEY'
+curl 'https://api.quantset.dev/api/v1/kpi/non-gaap?ticker=us:NVDA&limit=2' -H 'X-API-Key: mw_demo'
 ```
 
 #### Sector operational KPIs
 
-`GET /api/v1/kpi/metrics` · `get_kpi_metrics` · eligible API key
+`GET /api/v1/kpi/metrics` · `get_kpi_metrics` · sandbox sample key
 
 Operating KPIs not in GAAP statements (data center revenue, ARR, RPO, backlog, load factor, CET1, NIM, comp sales) with #:~:text= SEC deep links. This operation uses live observations and reports provenance.observed_at in UTC. Historical generation replay is unavailable.
 
@@ -1131,12 +1135,12 @@ Operating KPIs not in GAAP statements (data center revenue, ARR, RPO, backlog, l
 Response fields: `instrument_id` (string), `symbol` (string), `accession_number` (string), `filing_date` (string), `period` (string), `metric_name` (string), `value` (number), `unit` (string), `excerpt` (string), `citation_url` (string)
 
 ```sh
-curl 'https://api.quantset.dev/api/v1/kpi/metrics?ticker=us:NVDA&limit=2' -H 'X-API-Key: YOUR_API_KEY'
+curl 'https://api.quantset.dev/api/v1/kpi/metrics?ticker=us:NVDA&limit=2' -H 'X-API-Key: mw_demo'
 ```
 
 #### Schedule 13D & 13G beneficial and activist ownership
 
-`GET /api/v1/sec/beneficial-ownership` · `get_beneficial_ownership` · eligible API key
+`GET /api/v1/sec/beneficial-ownership` · `get_beneficial_ownership` · sandbox sample key
 
 5%+ activist (13D) and passive (13G) beneficial ownership filings across US public companies. This operation uses live observations and reports provenance.observed_at in UTC. Historical generation replay is unavailable.
 
@@ -1152,12 +1156,12 @@ curl 'https://api.quantset.dev/api/v1/kpi/metrics?ticker=us:NVDA&limit=2' -H 'X-
 Response fields: `accession_number` (string), `cik` (string), `instrument_id` (string), `symbol` (string), `company_name` (string), `filer_name` (string), `form_type` (string), `filing_date` (string), `report_date` (string), `items` (array), `primary_document` (string), `filing_url` (string), `filer_cik` (string), `shares` (number), `percent_of_class` (number)
 
 ```sh
-curl 'https://api.quantset.dev/api/v1/sec/beneficial-ownership?activist_only=true&limit=20' -H 'X-API-Key: YOUR_API_KEY'
+curl 'https://api.quantset.dev/api/v1/sec/beneficial-ownership?ticker=us:NVDA&activist_only=true&limit=20' -H 'X-API-Key: mw_demo'
 ```
 
 #### SEC Form 144 proposed insider sales
 
-`GET /api/v1/sec/form-144` · `get_form_144_notices` · eligible API key
+`GET /api/v1/sec/form-144` · `get_form_144_notices` · sandbox sample key
 
 Parsed SEC Form 144 XML notices of proposed insider stock sales, with seller, share count, market value and broker. This operation uses live observations and reports provenance.observed_at in UTC. Historical generation replay is unavailable.
 
@@ -1172,7 +1176,7 @@ Parsed SEC Form 144 XML notices of proposed insider stock sales, with seller, sh
 Response fields: `accession_number` (string), `cik` (string), `instrument_id` (string), `symbol` (string), `issuer_name` (string), `seller_name` (string), `security_title` (string), `shares_to_be_sold` (number), `aggregate_market_value_usd` (number), `approx_sale_date` (string), `broker_name` (string), `filing_date` (string), `filing_url` (string)
 
 ```sh
-curl 'https://api.quantset.dev/api/v1/sec/form-144?ticker=us:NVDA&limit=10' -H 'X-API-Key: YOUR_API_KEY'
+curl 'https://api.quantset.dev/api/v1/sec/form-144?ticker=us:NVDA&limit=10' -H 'X-API-Key: mw_demo'
 ```
 
 #### IPO filings (S-1, F-1 & 424B4)
@@ -1863,7 +1867,7 @@ curl -X POST 'https://api.quantset.dev/api/v1/agent/signup' -H 'Content-Type: ap
 Inspect remaining spendable credits, active plan tier, rate limits, and pre-minted 1-click owner top-up URLs for 0 credits.
 
 
-Response fields: `account_id` (string), `key_id` (string), `plan` (string), `effective_tier` (string), `status` (active | credits_exhausted | sandbox_sample_only), `can_make_paid_requests` (boolean), `email_verified` (boolean), `account_confirmed` (boolean), `wallet` (object), `limits` (object), `checkout_url` (string), `subscription_checkout_url` (string), `upgrade_url` (string), `checkout_link_endpoint` (string), `x402_enabled` (boolean), `owner_message` (string)
+Response fields: `account_id` (string), `key_id` (string), `plan` (string), `effective_tier` (string), `status` (active | credits_exhausted | sandbox_sample_only), `can_make_paid_requests` (boolean), `email_verified` (boolean), `account_confirmed` (boolean), `wallet` (object), `limits` (object), `checkout_url` (string), `subscription_checkout_url` (string), `upgrade_url` (string), `checkout_link_endpoint` (string), `signup_endpoint` (string), `x402_enabled` (boolean), `owner_message` (string)
 
 ```sh
 curl 'https://api.quantset.dev/api/v1/agent/status' -H 'X-API-Key: mw_demo'
@@ -1903,8 +1907,9 @@ curl -X POST 'https://api.quantset.dev/api/v1/feedback' -H 'X-API-Key: mw_demo' 
 
 ### Tools
 
-Every tool reads data except `submit_feedback`, which sends a note to QuantSet.
+Every tool reads data or documentation except `submit_feedback`, which sends a note to QuantSet.
 
+- `search_docs` Search REST endpoints, MCP tools, Python SDK examples, migrations and methodology
 - `get_rate_card` Get credit rate card, account balance and 1-click top-up link
 - `get_capabilities` Get market coverage and status
 - `list_instruments` Find market instruments
@@ -1935,7 +1940,7 @@ Every tool reads data except `submit_feedback`, which sends a note to QuantSet.
 
 - Solutions & AI Agents https://quantset.dev/solutions/ai-agents
 - Datasets Catalog (Point-in-Time SEC XBRL, Delisted US Stocks, Form N-PORT ETFs, 13F/Form 4, Global ISINs) https://quantset.dev/datasets
-- MCP Server 25-Tool Reference (Official Claude Connector) https://quantset.dev/docs/mcp
+- MCP Server 26-Tool Reference (Official Claude Connector) https://quantset.dev/docs/mcp
 - Empirical Financial Data Hygiene Benchmark (127.8M SEC XBRL Facts) https://quantset.dev/docs/data-benchmark
 - Financial MCP & Point-in-Time API Comparisons https://quantset.dev/compare/financial-mcp-servers
 - Free Research Tools (ETF Overlap, SEC EDGAR Search, Dilution, ISIN Lookup, Delisted Stocks, Point-in-Time Financials, Stooq, Form 4, 13F) https://quantset.dev/tools
